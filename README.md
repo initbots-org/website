@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="src/assets/initbots-wordmark-light.svg" alt="InitBots" width="320">
+  <img src="public/initbots.png" alt="InitBots" width="320">
 </h1>
 
 <p align="center"><strong>The official InitBots website and documentation.</strong></p>
