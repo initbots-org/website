@@ -1,0 +1,192 @@
+---
+title: Guía rápida
+description: De un directorio vacío a una primera chat completion compatible con OpenAI.
+sidebar:
+  label: Guía rápida
+  order: 3
+---
+
+import { Aside, Steps, Tabs, TabItem, FileTree } from '@astrojs/starlight/components';
+
+Esta página lleva un proyecto nuevo desde cero hasta una primera petición
+contra `/v1/chat/completions`. Da por hecho que `initbots` ya está instalado —
+si no, véase [Instalación](/es/docs/installation/).
+
+<Steps>
+
+1. ### Genere el proyecto
+
+   ```bash
+   initbots init my-bot
+   cd my-bot
+   ```
+
+   El árbol generado es deliberadamente pequeño:
+
+   <FileTree>
+
+   - my-bot/
+     - initbots.toml
+     - app/
+       - main.py
+       - connectors/
+       - operations/
+       - prompts/
+         - system.md
+     - knowledge/
+     - data/
+
+   </FileTree>
+
+   `initbots.toml` contiene los ajustes que pertenecen al despliegue.
+   `app/main.py` es la aplicación. `prompts/system.md` es el prompt de sistema.
+   `knowledge/` es donde van los documentos antes de ser indexados. `data/` es
+   donde se crean el archivo SQLite y el directorio de Chroma.
+
+2. ### Mire la aplicación
+
+   ```python title="app/main.py"
+   from initbots import init_bot
+
+   app = init_bot()
+   ```
+
+   Ese es el archivo entero, y la intención es que siga así. `init_bot()`
+   devuelve la aplicación FastAPI ya configurada, así que cualquier cosa que
+   ejecute una aplicación FastAPI ejecuta esta.
+
+3. ### Configure un proveedor de modelos
+
+   El bot necesita un proveedor antes de poder responder. Las credenciales se
+   referencian, nunca se escriben en el archivo:
+
+   ```toml title="initbots.toml"
+   [model]
+   provider = "openai"
+   name = "gpt-4o-mini"
+   api_key = "${OPENAI_API_KEY}"
+   ```
+
+   ```bash
+   export OPENAI_API_KEY="sk-..."
+   ```
+
+   La forma `${...}` se resuelve desde el entorno en el momento de la carga.
+   Véase [Configuración](/es/docs/configuration/) para el modelo completo,
+   incluidos los ajustes que gestiona el admin en su lugar.
+
+4. ### Cree la base de datos
+
+   ```bash
+   initbots migrate
+   ```
+
+   Esto aplica el esquema a la base de datos relacional configurada — SQLite en
+   `data/app.sqlite` salvo que la haya apuntado a otro sitio.
+
+5. ### Añada conocimiento, si tiene alguno
+
+   Deje documentos en `knowledge/` e indéxelos:
+
+   ```bash
+   initbots ingest ./knowledge
+   ```
+
+   La ingesta fragmenta los documentos y los escribe en la base de datos Chroma
+   bajo `data/`. Este paso es opcional — un bot sin conocimiento estático
+   funciona igual, simplemente responde sin recuperación.
+
+6. ### Ejecútelo
+
+   ```bash
+   initbots run
+   ```
+
+   El servidor arranca con el panel de administración desactivado, que es el
+   valor por defecto. Para levantarlo solo en este proceso:
+
+   ```bash
+   initbots run --admin
+   ```
+
+   Necesitará un usuario de admin antes de que eso sirva de algo:
+
+   ```bash
+   initbots admin create-user
+   ```
+
+7. ### Haga una petición
+
+   La API es compatible con OpenAI, así que el cliente que ya tiene funciona.
+
+   <Tabs syncKey="client">
+     <TabItem label="curl">
+
+   ```bash
+   curl http://localhost:8000/v1/chat/completions \
+     -H "Content-Type: application/json" \
+     -d '{
+       "model": "my-bot",
+       "messages": [
+         { "role": "user", "content": "¿Dónde está mi pedido?" }
+       ]
+     }'
+   ```
+
+     </TabItem>
+     <TabItem label="Python">
+
+   ```python
+   from openai import OpenAI
+
+   client = OpenAI(base_url="http://localhost:8000/v1", api_key="unused")
+
+   response = client.chat.completions.create(
+       model="my-bot",
+       messages=[{"role": "user", "content": "¿Dónde está mi pedido?"}],
+   )
+   print(response.choices[0].message.content)
+   ```
+
+   Apunte el SDK oficial de OpenAI a su propia URL base y no cambia nada más.
+   Si la autenticación de la API está activada, `api_key` lleva una credencial
+   de cliente emitida por usted, no la clave del proveedor.
+
+     </TabItem>
+   </Tabs>
+
+</Steps>
+
+<Aside type="caution" title="Dos credenciales distintas">
+  La clave del proveedor en `initbots.toml` es la que su bot usa para llamar a
+  un modelo. La clave de API que envía un cliente es la que su bot comprueba
+  para decidir si ese cliente puede hablarle siquiera. Nunca son el mismo valor,
+  y la clave del proveedor nunca sale del servidor.
+</Aside>
+
+## Qué ocurrió en esa petición
+
+El flujo de chat por defecto se ejecuta en este orden:
+
+1. Recibir `POST /v1/chat/completions`.
+2. Autenticar la petición, si la autenticación de la API está activada.
+3. Resolver la configuración de despliegue y de ejecución.
+4. Cargar la conversación y la memoria, si está activada.
+5. Recuperar contexto estático desde Chroma.
+6. Resolver contexto dinámico a través de connectors.
+7. Construir los tools y las operations disponibles.
+8. Llamar al proveedor de modelos configurado.
+9. Ejecutar las llamadas a tools permitidas, dentro de los límites configurados.
+10. Guardar mensajes, memoria y registros de auditoría.
+11. Devolver una respuesta compatible con OpenAI.
+
+Los pasos 6, 7 y 9 son donde se ejecuta su propio código. De eso trata
+[Connectors, Operations y Tools](/es/docs/concepts/).
+
+## Siguiente
+
+- [Configuración](/es/docs/configuration/) — las dos capas de ajustes, y cuál
+  es dueña de qué.
+- [Connectors, Operations y Tools](/es/docs/concepts/) — lecturas, escrituras y
+  qué puede llamar el modelo.
+- [Referencia de la CLI](/es/docs/cli/) — todos los comandos, con sus flags.

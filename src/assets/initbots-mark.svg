@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 88 88" role="img" aria-label="InitBots">
+  <!--
+    InitBots mark, rebuilt as vector geometry.
+
+    The source raster (initbots/public/initbots.png) has no alpha channel and
+    bakes a white ground into the pixels, so it cannot sit in a header. These
+    paths were measured off that image and redrawn as arcs and straight runs:
+    stroke width 6.2, corner radius 20, all joins and caps round.
+
+    The outline takes `currentColor`. The dot is the only coloured element and
+    resolves the accent token when inlined, falling back to raw brand mint when
+    this file is loaded as a standalone image.
+  -->
+  <g fill="none" stroke="currentColor" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17.25 35.7V62.5C17.25 70.5 28.75 70.5 28.75 78.5V88.5L43.75 77.2H62.75A20 20 0 0 0 82.75 57.2V35.2A20 20 0 0 0 62.75 15.2H45.25"/>
+    <path d="M38.15 43.5V49"/>
+    <path d="M61.85 43.5V49"/>
+  </g>
+  <circle cx="27.75" cy="15" r="6.6" fill="var(--ib-accent, #43B494)"/>
+</svg>

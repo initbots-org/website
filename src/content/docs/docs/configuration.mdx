@@ -1,0 +1,168 @@
+---
+title: Configuration
+description: The two configuration layers — deployment-owned TOML and environment, and admin-managed runtime settings — and the rule that raw credentials are never persisted.
+sidebar:
+  label: Configuration
+  order: 4
+---
+
+import { Aside, CardGrid, Card } from '@astrojs/starlight/components';
+
+Configuration has exactly two layers. Knowing which layer owns a setting tells
+you who can change it, when the change takes effect, and whether it belongs in
+version control.
+
+<CardGrid>
+  <Card title="Deployment-owned">
+    Comes from `initbots.toml` and the environment. Changed by whoever deploys
+    the application. Read at startup.
+  </Card>
+  <Card title="Admin-managed">
+    Stored in the configured relational database. Changed through the admin
+    panel. Applies to new requests without disrupting in-flight work.
+  </Card>
+</CardGrid>
+
+Admin-managed settings override the corresponding TOML defaults. The TOML file
+establishes what the deployment permits; the database records what the
+operators have currently chosen inside that.
+
+## Layer 1 — deployment-owned
+
+These settings describe the environment the application runs in, not the
+behaviour of the bot. They live in `initbots.toml` and the process
+environment.
+
+| Concern | Examples |
+| --- | --- |
+| Databases | Relational database URL, vector database location |
+| Data paths | Where SQLite, Chroma, and knowledge files live |
+| Network | Bind address and port |
+| Admin exposure | Whether the admin panel is mounted at all |
+| Authentication bootstrap | How the first admin user comes into existence |
+| Secret references | Pointers to environment variables and secret providers |
+
+A minimal file looks like this:
+
+```toml title="initbots.toml"
+[app]
+name = "my-bot"
+
+[server]
+host = "127.0.0.1"
+port = 8000
+
+[database]
+url = "sqlite:///data/app.sqlite"
+
+[vector]
+path = "data/chroma"
+
+[model]
+provider = "openai"
+name = "gpt-4o-mini"
+api_key = "${OPENAI_API_KEY}"
+
+[admin]
+enabled = false
+```
+
+Because this layer is deployment-owned, it belongs in version control — which
+is only safe because of the rule in the next section.
+
+## Layer 2 — admin-managed
+
+Anything an operator should be able to change without a redeploy lives in the
+relational database and is edited through the admin panel:
+
+- Model and provider settings
+- API authentication and client credentials
+- Admin users and their permissions
+- Static knowledge documents and chunks
+- Connector runtime configuration
+- Operation permissions and confirmation policies
+
+Changes here apply to new requests. Work already in flight finishes under the
+configuration it started with, so a settings change never produces a
+half-configured response.
+
+Every mutation is recorded with the authenticated actor and a redacted
+before-and-after representation in the audit log. There is no way to change a
+runtime setting without leaving that record.
+
+## Credentials are referenced, never stored
+
+<Aside type="danger" title="The rule">
+  Neither `initbots.toml` nor the settings database may contain a raw
+  credential value. Both may contain a reference to one.
+</Aside>
+
+This holds for both layers, and it is what makes the TOML file safe to commit
+and the settings database safe to back up.
+
+```toml
+# Correct — a reference the runtime resolves at load time.
+api_key = "${OPENAI_API_KEY}"
+
+# Also correct — a reference to an external secret provider.
+api_key = "secret://vault/prod/openai#api_key"
+
+# Wrong. Never do this.
+api_key = "sk-proj-abc123..."
+```
+
+The same applies to credentials entered through the admin: the record stores
+where the secret comes from, not what it is.
+
+## Configuring extensions
+
+Connectors and operations declare their configuration as Pydantic models. The
+admin derives its forms and its validation from the resulting JSON Schema
+rather than requiring extension-specific frontend code.
+
+The practical consequence: adding a field to a connector's config model is
+enough. The admin picks up the new field, its type, its constraints, and its
+description without any other change.
+
+```python title="app/connectors/orders.py"
+from pydantic import BaseModel, Field
+
+
+class OrdersConfig(BaseModel):
+    """Configuration for the orders connector."""
+
+    base_url: str = Field(description="Root URL of the orders service.")
+    timeout_seconds: float = Field(default=5.0, gt=0)
+    api_key: str = Field(description="Reference to the service credential.")
+```
+
+See [Connectors, Operations & Tools](/docs/concepts/) for how these models
+attach to an extension.
+
+## The admin panel
+
+The admin is bundled with the distribution but mounted only when enabled.
+
+```toml title="initbots.toml"
+[admin]
+enabled = true
+```
+
+`initbots run --admin` and `initbots run --no-admin` override that setting for
+the current process, which makes it straightforward to bring the admin up on a
+maintenance run without changing the deployed configuration.
+
+Two properties hold regardless of how it was enabled:
+
+- Admin authentication is independent of whether client API authentication is
+  on. Turning off API auth does not open the admin.
+- The admin never exposes or edits Python source code.
+
+The initial superuser is created with `initbots admin create-user`. Subsequent
+users receive explicit permissions per administrative capability rather than
+inheriting a role.
+
+## Next
+
+- [Connectors, Operations & Tools](/docs/concepts/) — the extension model.
+- [CLI reference](/docs/cli/) — including the flags that override this file.

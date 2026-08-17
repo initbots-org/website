@@ -1,0 +1,327 @@
+/*
+ * Starlight, remapped onto the InitBots tokens.
+ *
+ * Starlight themes through its own `--sl-color-*` variables, so pointing every
+ * one of them at an `--ib-*` token is what makes the bespoke landing page and
+ * the documentation provably one design system rather than two that happen to
+ * look similar. Nothing below introduces a colour; it only forwards.
+ *
+ * Loaded after tokens.css, per the `customCss` order in astro.config.mjs.
+ */
+
+/* ---- Dark: the default, and the landing page's only palette ------------- */
+
+:root,
+:root[data-theme='dark'] {
+  --sl-color-white: var(--ib-ink-strong);
+  --sl-color-gray-1: var(--ib-ink-strong);
+  --sl-color-gray-2: var(--ib-ink);
+  --sl-color-gray-3: var(--ib-ink-muted);
+  --sl-color-gray-4: #6b7686;
+  --sl-color-gray-5: var(--ib-rule-strong);
+  --sl-color-gray-6: var(--ib-rule);
+  --sl-color-gray-7: var(--ib-surface);
+  --sl-color-black: var(--ib-ground);
+
+  --sl-color-accent-low: #12291f;
+  --sl-color-accent: var(--ib-accent-dim);
+  --sl-color-accent-high: var(--ib-accent);
+
+  --sl-color-text: var(--ib-ink);
+  --sl-color-text-accent: var(--ib-accent);
+  --sl-color-text-invert: #08110d;
+
+  --sl-color-bg: var(--ib-ground);
+  --sl-color-bg-nav: var(--ib-ground);
+  --sl-color-bg-sidebar: var(--ib-ground);
+  --sl-color-bg-inline-code: var(--ib-sunken);
+  --sl-color-bg-accent: var(--ib-accent);
+
+  --sl-color-hairline: var(--ib-rule);
+  --sl-color-hairline-light: var(--ib-rule);
+  --sl-color-hairline-shade: var(--ib-rule);
+
+  --sl-color-backdrop-overlay: rgba(10, 13, 18, 0.72);
+}
+
+/* ---- Light: docs toggle only -------------------------------------------- */
+
+:root[data-theme='light'] {
+  --sl-color-white: var(--ib-ink-strong);
+  --sl-color-gray-1: var(--ib-ink-strong);
+  --sl-color-gray-2: var(--ib-ink);
+  --sl-color-gray-3: var(--ib-ink-muted);
+  --sl-color-gray-4: #7b8492;
+  --sl-color-gray-5: var(--ib-rule-strong);
+  --sl-color-gray-6: var(--ib-rule);
+  --sl-color-gray-7: var(--ib-surface);
+  --sl-color-black: var(--ib-ground);
+
+  --sl-color-accent-low: #dcece5;
+  --sl-color-accent: var(--ib-accent);
+  --sl-color-accent-high: #145642;
+
+  --sl-color-text: var(--ib-ink);
+  --sl-color-text-accent: var(--ib-accent);
+  --sl-color-text-invert: #ffffff;
+
+  --sl-color-bg: var(--ib-ground);
+  --sl-color-bg-nav: var(--ib-ground);
+  --sl-color-bg-sidebar: var(--ib-ground);
+  --sl-color-bg-inline-code: var(--ib-sunken);
+  --sl-color-bg-accent: var(--ib-accent);
+
+  --sl-color-hairline: var(--ib-rule);
+  --sl-color-hairline-light: var(--ib-rule);
+  --sl-color-hairline-shade: var(--ib-rule);
+
+  --sl-color-backdrop-overlay: rgba(38, 51, 70, 0.4);
+}
+
+/* ---- Type ---------------------------------------------------------------
+ * Serif body over mono chrome, the same pairing the landing page uses. Docs
+ * prose runs slightly tighter than the landing's: 1rem at 1.75 rather than
+ * 1.0625 at 1.7, because a documentation column is read in longer sittings.
+ */
+
+:root {
+  --sl-font: var(--ib-font-serif);
+  --sl-font-mono: var(--ib-font-mono);
+
+  --sl-text-body: 1rem;
+  --sl-text-code: 0.8125rem;
+  --sl-line-height: 1.75;
+  --sl-line-height-headings: 1.2;
+
+  --sl-content-width: 45rem;
+  --sl-nav-height: 3.75rem;
+
+  /* No shadows anywhere in this design. Hairlines carry all the structure. */
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+  --sl-shadow-lg: none;
+}
+
+/* Every heading is mono; only body copy is serif. The page title sits outside
+   `.sl-markdown-content`, so it needs naming separately. */
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6),
+.content-panel h1,
+h1#_top,
+.site-title,
+.sidebar-content,
+.right-sidebar,
+.pagination-links,
+starlight-theme-select {
+  font-family: var(--ib-font-mono);
+}
+
+.sl-markdown-content :is(h2, h3, h4) {
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+
+/* A hairline above each h2 turns the page into numbered-looking sections,
+   matching the rules that divide the landing page. */
+.sl-markdown-content h2 {
+  padding-top: var(--ib-s8);
+  border-top: 1px solid var(--ib-rule);
+}
+
+.sl-markdown-content h2:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sl-markdown-content :is(p, li) {
+  text-wrap: pretty;
+}
+
+/* ---- Chrome -------------------------------------------------------------
+ * The docs half of the shared nav contract. `Nav.astro` on the landing is
+ * built to the same spec: a 3.75rem bar on a hairline, the lockup at 1.6rem,
+ * mono chrome, GitHub mark, a vertical rule, then the flag switcher. The
+ * theme toggle is the one thing only the docs have — the landing is fixed
+ * dark — and it sits between the rule and the flags in both readings.
+ */
+
+header.header {
+  border-bottom: 1px solid var(--ib-rule);
+  background: color-mix(in srgb, var(--ib-ground) 88%, transparent);
+  backdrop-filter: saturate(140%) blur(10px);
+}
+
+/* Starlight's divider is 2rem and pale; the landing's is 1.5rem on the
+   stronger rule token. Match them. */
+.header .social-icons::after {
+  height: 1.5rem;
+  border-inline-end-color: var(--ib-rule-strong);
+}
+
+.header .social-icons a {
+  color: var(--ib-ink-muted);
+  transition: color var(--ib-ease);
+}
+
+.header .social-icons a:hover {
+  color: var(--ib-ink-strong);
+}
+
+.sidebar-pane {
+  border-inline-end: 1px solid var(--ib-rule);
+}
+
+/* Sidebar entries read as a mono index rather than as buttons. */
+.sidebar-content a {
+  font-size: 0.8125rem;
+  border-radius: 0;
+  border-left: 1px solid transparent;
+  transition: color var(--ib-ease), border-color var(--ib-ease);
+}
+
+.sidebar-content a[aria-current='page'] {
+  background: transparent;
+  color: var(--ib-accent);
+  border-left-color: var(--ib-accent);
+  font-weight: 500;
+}
+
+/* ---- Code ---------------------------------------------------------------- */
+
+.expressive-code .frame {
+  border-radius: var(--ib-radius);
+}
+
+/* A terminal block with no title has nothing to put in its titlebar — the
+   traffic-light dots are switched off in astro.config.mjs — so the bar renders
+   as an empty strip. Drop it and let the code sit directly in the frame. */
+.expressive-code .frame.is-terminal:not(.has-title) .header {
+  display: none;
+}
+
+.expressive-code .frame.is-terminal:not(.has-title) pre {
+  border-top: 1px solid var(--ib-rule);
+  border-radius: var(--ib-radius);
+}
+
+.sl-markdown-content code:not(:where(.expressive-code *)) {
+  border-radius: var(--ib-radius);
+  color: var(--ib-ink-strong);
+  font-size: 0.875em;
+}
+
+/* ---- Asides -------------------------------------------------------------- */
+
+/* Square them off and drop the tint. A left rule is enough of a signal. */
+.starlight-aside {
+  border-radius: 0;
+  border-inline-start-width: 1px;
+  background: transparent;
+  padding-block: var(--ib-s3);
+}
+
+.starlight-aside__title {
+  font-family: var(--ib-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---- Pagination ---------------------------------------------------------- */
+
+.pagination-links a {
+  border-radius: var(--ib-radius);
+  border-color: var(--ib-rule);
+  box-shadow: none;
+  transition: border-color var(--ib-ease);
+}
+
+.pagination-links a:hover {
+  border-color: var(--ib-rule-strong);
+}
+
+/* ---- Search -------------------------------------------------------------
+ * Pagefind ships a rounded, tinted modal that reads as stock Starlight from
+ * across a room. Squaring it off and moving it to mono puts it in the same
+ * design as everything else.
+ */
+
+site-search button[data-open-modal] {
+  border-radius: var(--ib-radius);
+  border-color: var(--ib-rule);
+  background: var(--ib-surface);
+  font-family: var(--ib-font-mono);
+  font-size: 0.8125rem;
+}
+
+site-search kbd {
+  font-family: var(--ib-font-mono);
+  background: var(--ib-sunken);
+  color: var(--ib-ink-muted);
+  border-radius: var(--ib-radius);
+}
+
+site-search dialog {
+  border: 1px solid var(--ib-rule);
+  border-radius: var(--ib-radius);
+  background: var(--ib-ground);
+  box-shadow: none;
+}
+
+#starlight__search {
+  --pagefind-ui-scale: 0.9;
+  --pagefind-ui-background: var(--ib-ground);
+  --pagefind-ui-text: var(--ib-ink);
+  --pagefind-ui-primary: var(--ib-accent);
+  --pagefind-ui-border: var(--ib-rule);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: var(--ib-radius);
+  --pagefind-ui-font: var(--ib-font-mono);
+  --pagefind-ui-tag: var(--ib-surface);
+}
+
+#starlight__search .pagefind-ui__search-input {
+  font-family: var(--ib-font-mono);
+  font-size: 0.9375rem;
+}
+
+#starlight__search .pagefind-ui__result {
+  border-top: 1px solid var(--ib-rule);
+}
+
+#starlight__search .pagefind-ui__result-title a {
+  font-family: var(--ib-font-mono);
+  font-weight: 500;
+}
+
+#starlight__search .pagefind-ui__result-excerpt {
+  font-family: var(--ib-font-serif);
+  color: var(--ib-ink-muted);
+}
+
+#starlight__search mark {
+  background: var(--ib-accent-wash);
+  color: var(--ib-accent);
+}
+
+/* ---- Selects ------------------------------------------------------------- */
+
+.select select {
+  font-family: var(--ib-font-mono);
+  font-size: 0.75rem;
+}
+
+/* Starlight sizes its picker for its own sans face, inline on the element.
+   Mono runs wider, so "Oscuro" truncated to "Oscu…". Overriding the custom
+   property is what reaches an inline style. The language picker no longer
+   needs this — it is a pair of flags now, not a select. */
+starlight-theme-select > label {
+  --sl-select-width: 9em !important;
+}
+
+/* ---- Page title ---------------------------------------------------------- */
+
+.content-panel h1 {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}

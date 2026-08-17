@@ -1,0 +1,398 @@
+/*
+ * Landing-page styles.
+ *
+ * Scoped component styles live with their components; this file holds the
+ * document shell and the primitives shared across sections — prose, buttons,
+ * cards, lists, the closing CTA.
+ *
+ * The landing is fixed dark and never reads `data-theme`, so everything here
+ * resolves against the dark token block in tokens.css.
+ *
+ * Measures were widened in the landing pass. The page previously spent 4.5rem
+ * of every row on a section index and then capped headings at 16–22ch, so a
+ * one-clause heading broke over three lines against a 1200px page. The index
+ * is gone and the caps below are set against the full column.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ib-ground);
+  color: var(--ib-ink);
+  font-family: var(--ib-font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---- Shell ------------------------------------------------------------- */
+
+.ib-wrap {
+  max-width: var(--ib-max);
+  margin: 0 auto;
+  padding: 0 var(--ib-gutter);
+}
+
+.ib-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: var(--ib-s3) var(--ib-s4);
+  background: var(--ib-surface);
+  border: 1px solid var(--ib-accent);
+  border-radius: var(--ib-radius);
+  font-family: var(--ib-font-mono);
+  font-size: 0.8125rem;
+  color: var(--ib-ink-strong);
+  text-decoration: none;
+}
+
+.ib-skip:focus {
+  left: var(--ib-gutter);
+  top: var(--ib-s3);
+}
+
+/* ---- Prose ------------------------------------------------------------- */
+
+/* The lead sits one step up from body copy and carries the section's claim. */
+.ib-lead {
+  font-family: var(--ib-font-serif);
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: var(--ib-ink-strong);
+  max-width: 58ch;
+  margin: 0 0 var(--ib-s4);
+  text-wrap: pretty;
+}
+
+.ib-body {
+  font-family: var(--ib-font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--ib-ink);
+  max-width: 68ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.ib-note {
+  font-family: var(--ib-font-serif);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ib-ink-muted);
+  max-width: 68ch;
+  margin: var(--ib-s8) 0 0;
+  padding-left: var(--ib-s4);
+  border-left: 1px solid var(--ib-rule);
+}
+
+.ib-label {
+  font-family: var(--ib-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ib-ink-muted);
+  margin: 0 0 var(--ib-s3);
+}
+
+/* The eyebrow replaces the section numbers. */
+.ib-eyebrow {
+  margin: 0;
+  font-family: var(--ib-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ib-accent);
+}
+
+/* Inline code inside prose. Sunken rather than raised — no shadows anywhere. */
+code {
+  font-family: var(--ib-font-mono);
+  font-size: 0.875em;
+}
+
+.ib-body code,
+.ib-lead code,
+.ib-note code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--ib-radius);
+  background: var(--ib-sunken);
+  color: var(--ib-ink-strong);
+}
+
+a {
+  color: var(--ib-accent);
+  text-decoration-color: var(--ib-accent-dim);
+  text-underline-offset: 0.2em;
+}
+
+/* ---- Buttons ----------------------------------------------------------- */
+
+.ib-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 2.625rem;
+  padding: 0 var(--ib-s6);
+  border: 1px solid var(--ib-rule-strong);
+  border-radius: var(--ib-radius);
+  font-family: var(--ib-font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  color: var(--ib-ink);
+  text-decoration: none;
+  transition: color var(--ib-ease), border-color var(--ib-ease),
+    background-color var(--ib-ease);
+}
+
+.ib-btn:hover {
+  color: var(--ib-ink-strong);
+  border-color: var(--ib-ink-muted);
+  background: var(--ib-surface);
+}
+
+.ib-btn--primary {
+  background: var(--ib-accent);
+  border-color: var(--ib-accent);
+  color: #08110d;
+  font-weight: 500;
+}
+
+.ib-btn--primary:hover {
+  background: #56c6a6;
+  border-color: #56c6a6;
+  color: #08110d;
+}
+
+/* ---- Prose beside a panel ---------------------------------------------- */
+
+/* Section "OpenAI-compatible": the claim and the request it describes, side
+   by side. Stacking them cost a screen of height for two short paragraphs. */
+.ib-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ib-s12);
+  align-items: start;
+}
+
+@media (max-width: 52rem) {
+  .ib-aside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ib-s8);
+  }
+}
+
+/* ---- Definition cards -------------------------------------------------- */
+
+.ib-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ib-s4);
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.ib-card {
+  position: relative;
+  padding: var(--ib-s8) var(--ib-s6) var(--ib-s6);
+  border: 1px solid var(--ib-rule);
+  border-radius: var(--ib-radius);
+  background: var(--ib-surface);
+  transition: border-color var(--ib-ease);
+}
+
+/* An accent rule across the top edge, drawn short and extended on hover. The
+   card is the one element on the page that repeats, so it carries the state. */
+.ib-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 2.5rem;
+  height: 2px;
+  background: var(--ib-accent);
+  transition: width var(--ib-ease);
+}
+
+.ib-card:hover {
+  border-color: var(--ib-rule-strong);
+}
+
+.ib-card:hover::before {
+  width: 6rem;
+}
+
+.ib-card h3 {
+  margin: 0 0 var(--ib-s3);
+  font-family: var(--ib-font-mono);
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--ib-ink-strong);
+}
+
+.ib-card p {
+  margin: 0;
+  font-family: var(--ib-font-serif);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ib-ink);
+}
+
+/* ---- Constraint list --------------------------------------------------- */
+
+/* The harness guarantees. Two columns rather than six stacked rows — the
+   items are three to six words each and did not need the full measure. */
+.ib-ticks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 0 var(--ib-s8);
+}
+
+.ib-ticks li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ib-s3);
+  padding: var(--ib-s4) 0;
+  border-bottom: 1px solid var(--ib-rule);
+  font-family: var(--ib-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ib-ink);
+}
+
+.ib-ticks li::before {
+  content: '✓';
+  color: var(--ib-accent);
+  flex: none;
+}
+
+/* ---- Invariants -------------------------------------------------------- */
+
+.ib-invariants {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- Admin scope ------------------------------------------------------- */
+
+.ib-scope {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--ib-s4);
+}
+
+.ib-scope > div {
+  padding: var(--ib-s6);
+  border: 1px solid var(--ib-rule);
+  border-radius: var(--ib-radius);
+  background: var(--ib-surface);
+}
+
+.ib-scope dt {
+  font-family: var(--ib-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ib-ink-muted);
+  margin-bottom: var(--ib-s3);
+}
+
+.ib-scope dd {
+  margin: 0;
+  font-family: var(--ib-font-serif);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ib-ink);
+}
+
+.ib-scope .is-negative dt {
+  color: var(--ib-accent);
+}
+
+/* ---- Closing CTA ------------------------------------------------------- */
+
+.ib-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--ib-s12);
+  align-items: start;
+  padding: var(--ib-s8);
+  border: 1px solid var(--ib-rule-strong);
+  border-radius: var(--ib-radius);
+  background: var(--ib-surface)
+    radial-gradient(38rem 20rem at 0% 0%, var(--ib-accent-wash), transparent 70%);
+}
+
+@media (max-width: 52rem) {
+  .ib-cta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ib-s8);
+    padding: var(--ib-s6);
+  }
+}
+
+/* ---- Docs links -------------------------------------------------------- */
+
+.ib-doclinks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--ib-rule);
+}
+
+.ib-doclinks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ib-s4);
+  padding: var(--ib-s3) 0;
+  border-bottom: 1px solid var(--ib-rule);
+  font-family: var(--ib-font-mono);
+  font-size: 0.875rem;
+  color: var(--ib-ink);
+  text-decoration: none;
+  transition: color var(--ib-ease), padding-left var(--ib-ease);
+}
+
+.ib-doclinks a::after {
+  content: '→';
+  color: var(--ib-ink-muted);
+  transition: color var(--ib-ease), transform var(--ib-ease);
+}
+
+.ib-doclinks a:hover,
+.ib-doclinks a:hover::after {
+  color: var(--ib-accent);
+}
+
+.ib-doclinks a:hover::after {
+  transform: translateX(0.25rem);
+}

@@ -1,0 +1,92 @@
+---
+/**
+ * Language switcher, shared by the landing page and the docs.
+ *
+ * Starlight ships a `<select>` picker that only exists inside docs routes.
+ * This replaces it there (via the `LanguageSelect` override) and supplies it
+ * on the landing, so the same control appears in the same place on every page
+ * of the site. Two locales do not need a dropdown: a segmented pair of flags
+ * shows the current language and the alternative at once, in one click.
+ *
+ * Still no JavaScript — each half is a plain link to the equivalent path in
+ * the other locale, computed by `alternatePaths`.
+ */
+import Flag from './Flag.astro';
+import { alternatePaths, type Locale } from '~/lib/url';
+import { locales, strings } from '~/i18n';
+
+interface Props {
+  /** Active locale, used for `aria-current` and for the group's label. */
+  locale: Locale;
+  /** Current path. Pass `Astro.url.pathname` so deep docs pages map across. */
+  pathname: string;
+  class?: string;
+}
+
+const { locale, pathname, class: className } = Astro.props;
+const paths = alternatePaths(pathname);
+const t = strings(locale);
+---
+
+<nav class:list={['ib-lang', className]} aria-label={t.nav.language}>
+  {
+    locales.map(({ code, name, lang }) => (
+      <a
+        href={paths[code]}
+        hreflang={lang}
+        lang={lang}
+        title={name}
+        aria-current={code === locale ? 'true' : undefined}
+      >
+        <Flag code={code} />
+        <span class="ib-lang__name">{name}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .ib-lang {
+    display: flex;
+    align-items: center;
+    /* `stretch` on the children plus a fixed height is what keeps the two
+       halves optically centred against the rest of the nav row — the old
+       inline-block links sat on a text baseline and rode high. */
+    align-self: center;
+    height: 1.875rem;
+    padding: 1px;
+    gap: 1px;
+    border: 1px solid var(--ib-rule);
+    border-radius: var(--ib-radius);
+    background: var(--ib-surface);
+  }
+
+  .ib-lang a {
+    display: flex;
+    align-items: center;
+    padding: 0 0.4375rem;
+    border-radius: 1px;
+    text-decoration: none;
+    opacity: 0.42;
+    transition: opacity var(--ib-ease), background-color var(--ib-ease);
+  }
+
+  .ib-lang a:hover {
+    opacity: 0.8;
+  }
+
+  .ib-lang a[aria-current='true'] {
+    opacity: 1;
+    background: var(--ib-sunken);
+  }
+
+  /* The locale name is the accessible label; the flag carries it visually. */
+  .ib-lang__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

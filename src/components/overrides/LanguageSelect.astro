@@ -1,0 +1,17 @@
+---
+/**
+ * Starlight override: the docs get the same flag switcher as the landing.
+ *
+ * Stock Starlight renders a `<select>` labelled "English"/"Español". Keeping
+ * it would leave the site with two different language controls in two
+ * different shapes, one per half of the site, which is the thing the shared
+ * component exists to prevent.
+ */
+import LangSwitch from '~/components/LangSwitch.astro';
+import type { Locale } from '~/lib/url';
+
+const locale: Locale =
+  Astro.locals.starlightRoute.locale === 'es' ? 'es' : 'en';
+---
+
+<LangSwitch locale={locale} pathname={Astro.url.pathname} />

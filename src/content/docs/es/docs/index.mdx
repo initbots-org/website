@@ -1,0 +1,147 @@
+---
+title: Introducción
+description: Qué es InitBots, cómo es una aplicación generada y qué restricciones mantiene el framework.
+sidebar:
+  label: Introducción
+  order: 1
+---
+
+import { Aside, Card, CardGrid, LinkCard, FileTree } from '@astrojs/starlight/components';
+import { href } from '~/lib/url';
+
+InitBots es un framework de Python con opiniones para crear y operar backends
+de chatbots. Existe para que publicar un chatbot no implique reconstruir la
+infraestructura que lo rodea: una API HTTP, una abstracción sobre los
+proveedores de modelos, recuperación de conocimiento, un modelo de extensión
+para lecturas y escrituras, y un panel de administración para operarlo todo.
+
+La configuración, una carpeta de conocimiento y unos pocos hooks de Python se
+convierten en una API de chatbot compatible con OpenAI.
+
+## La aplicación completa
+
+Un proyecto generado se mantiene pequeño a propósito. El framework contiene el
+runtime; el proyecto contiene solo lo que es específico de su bot.
+
+<FileTree>
+
+- my-bot/
+  - initbots.toml
+  - app/
+    - main.py
+    - connectors/
+    - operations/
+    - prompts/
+      - system.md
+  - knowledge/
+  - data/
+    - app.sqlite
+    - chroma/
+
+</FileTree>
+
+`app/main.py` normalmente contiene únicamente esto:
+
+```python title="app/main.py"
+from initbots import init_bot
+
+app = init_bot()
+```
+
+`init_bot()` devuelve directamente la aplicación FastAPI ya configurada, así que
+el archivo que usted despliega es el de arriba. No hay un objeto envoltorio que
+aprender ni un segundo framework montado sobre el primero.
+
+## Con qué se construye
+
+Tres conceptos de extensión cubren todo lo que un chatbot necesita de los
+sistemas que lo rodean. Cada uno es una interfaz explícita en lugar de una
+integración fija en el código.
+
+<CardGrid>
+  <Card title="Connector">
+    Lee contexto dinámico desde un sistema externo: consultar el estado de un
+    pedido, buscar en Confluence, cargar el perfil de un usuario.
+  </Card>
+  <Card title="Operation">
+    Ejecuta una escritura o acción controlada: abrir un ticket, cambiar un
+    nombre de usuario, cancelar un pedido. Con permisos, registrada y acotada.
+  </Card>
+  <Card title="Tool">
+    Expone al modelo un connector, una operation o una capacidad integrada:
+    búsqueda en el conocimiento, una calculadora, la hora actual.
+  </Card>
+</CardGrid>
+
+[Connectors, Operations y Tools](/es/docs/concepts/) cubre el modelo completo.
+
+## Qué se ejecuta por debajo
+
+Estos son valores por defecto arquitectónicos, no sugerencias. Son las
+decisiones sobre las que está construido el framework.
+
+| Aspecto | Por defecto |
+| --- | --- |
+| Servidor HTTP | FastAPI |
+| Validación y esquemas | Pydantic |
+| Almacenamiento relacional | SQLite, a través de SQLAlchemy y Alembic |
+| Almacenamiento vectorial | Una base de datos Chroma basada en archivos |
+| API de cliente | Chat Completions compatible con OpenAI |
+| Interfaz de admin | Jinja, HTMX y Tailwind — opcional, desactivada por defecto |
+
+El almacenamiento relacional y el vectorial se configuran por separado y
+escalan de forma independiente. Mover el historial de conversaciones a un
+Postgres gestionado no obliga a decidir nada sobre la base vectorial.
+
+## Lo que InitBots no hace
+
+Las restricciones siguientes forman parte del diseño tanto como las
+funcionalidades. No son una hoja de ruta; son decisiones que se quedan
+decididas.
+
+- **Sin autonomía irrestricta.** El uso de tools se ejecuta en un bucle acotado
+  con un número máximo configurable de rondas. No existe un modo en el que el
+  modelo siga llamando a tools hasta que decida por su cuenta detenerse.
+- **Sin búsqueda web por defecto.** La búsqueda web es un tool que usted activa
+  deliberadamente, en cada despliegue.
+- **Sin escrituras sin permiso.** Cada operation lleva permisos explícitos y
+  puede exigir confirmación antes de ejecutarse.
+- **Sin código fuente en el admin.** El admin nunca expone ni edita Python.
+- **Sin administración anónima.** El admin está desactivado por defecto y
+  siempre exige un usuario autenticado.
+- **Sin credenciales en claro almacenadas.** `initbots.toml` y la base de datos
+  de ajustes guardan referencias a variables de entorno y a proveedores
+  externos de secretos, nunca el secreto en sí.
+
+<Aside type="note" title="Alcance de esta documentación">
+  Esta documentación cubre la instalación, la primera ejecución, la
+  configuración, el modelo de extensión y la CLI. La memoria, los detalles
+  internos del admin, las topologías de despliegue y las guías por connector se
+  dejan deliberadamente para más adelante en lugar de esbozarse aquí de forma
+  superficial.
+</Aside>
+
+## Siguiente
+
+<CardGrid>
+  <LinkCard
+    title="Instalación"
+    href={href('/es/docs/installation/')}
+    description="Añada initbots a un proyecto con uv o pip."
+  />
+  <LinkCard
+    title="Guía rápida"
+    href={href('/es/docs/quickstart/')}
+    description="De un directorio vacío a una primera chat completion."
+  />
+  <LinkCard
+    title="Configuración"
+    href={href('/es/docs/configuration/')}
+    description="Las dos capas de configuración y cómo interactúan."
+  />
+  <LinkCard
+    title="Referencia de la CLI"
+    href={href('/es/docs/cli/')}
+    description="Todos los comandos que trae el framework."
+  />
+</CardGrid>

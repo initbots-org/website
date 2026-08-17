@@ -1,0 +1,162 @@
+---
+title: Connectors, Operations & Tools
+description: The three extension concepts — reads, writes, and what the model is allowed to call — on one page.
+sidebar:
+  label: Connectors, Operations & Tools
+  order: 5
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+InitBots has three canonical extension concepts, and the split between them is
+the most important design decision in the framework. Reads and writes are not
+the same kind of thing, so they do not share an interface.
+
+<CardGrid>
+  <Card title="Connector — reads">
+    Pulls dynamic context from an external system. Safe to call, safe to
+    retry, safe to run for every request.
+  </Card>
+  <Card title="Operation — writes">
+    Performs a controlled action with a consequence. Permissioned, logged, and
+    bounded.
+  </Card>
+  <Card title="Tool — exposure">
+    Decides what the model can actually call. A connector or operation that no
+    tool exposes is unreachable from a conversation.
+  </Card>
+</CardGrid>
+
+## Connector
+
+A connector reads dynamic context from an external system: fetching order
+status, querying Confluence, loading a user profile. It runs during step 6 of
+the [chat flow](/docs/quickstart/#what-happened-on-that-request), before the
+model is called, and its result becomes part of the context the model sees.
+
+```python title="app/connectors/orders.py"
+from pydantic import BaseModel, Field
+
+from initbots import Connector
+
+
+class OrdersConfig(BaseModel):
+    base_url: str = Field(description="Root URL of the orders service.")
+    timeout_seconds: float = Field(default=5.0, gt=0)
+
+
+class OrdersConnector(Connector):
+    """Reads the current status of a customer's orders."""
+
+    config_model = OrdersConfig
+
+    async def fetch(self, *, customer_id: str) -> dict:
+        ...
+```
+
+The configuration model is not decoration. The admin derives its form fields,
+its validation, and its help text from that model's JSON Schema, so a
+connector ships its own admin UI by declaring what it needs.
+
+Generate the scaffolding with `initbots add-connector`.
+
+## Operation
+
+An operation performs a controlled write or action: opening a ticket, changing
+a username, canceling an order. Three properties are not optional.
+
+| Property | What it means |
+| --- | --- |
+| Permissioned | The operation declares what it requires. A caller without that permission cannot invoke it. |
+| Logged | Every invocation lands in the audit log, with the actor and a redacted before-and-after. |
+| Bounded | It runs within the configured tool-round limit, not indefinitely. |
+
+```python title="app/operations/cancel_order.py"
+from pydantic import BaseModel, Field
+
+from initbots import Operation
+
+
+class CancelOrderConfig(BaseModel):
+    base_url: str = Field(description="Root URL of the orders service.")
+
+
+class CancelOrder(Operation):
+    """Cancels an order that has not yet shipped."""
+
+    config_model = CancelOrderConfig
+    requires_confirmation = True
+
+    async def run(self, *, order_id: str) -> dict:
+        ...
+```
+
+`requires_confirmation` is the per-operation half of a policy the admin also
+controls. Turning it on for a destructive action means the model can propose
+the write but cannot complete it unattended.
+
+Generate the scaffolding with `initbots add-operation`.
+
+<Aside type="caution" title="If it changes something, it is an operation">
+  The distinction is about consequence, not about HTTP verb. A connector that
+  quietly increments a counter on the system it reads from is an operation
+  wearing the wrong interface, and it will not be permissioned or audited.
+</Aside>
+
+## Tool
+
+A tool is what the model can call. It exposes a connector, an operation, or a
+built-in capability: static context search, a calculator, the current time,
+optional web search.
+
+This is a separate concept on purpose. Writing a connector does not hand it to
+the model — a tool has to expose it. That gap is where you decide which of
+your extensions a conversation can reach, and it is why adding a connector for
+an internal admin workflow does not accidentally make it callable by an
+end user.
+
+Built-in tools include static context search over your ingested knowledge, a
+calculator, the current time, and web search. Web search is disabled by
+default and stays that way until a deployment turns it on.
+
+## The bounded loop
+
+Everything above runs inside an agent harness that is small by design:
+
+- A bounded tool loop.
+- A configurable maximum number of tool rounds.
+- Explicit permissions.
+- Audit logging.
+- Web search disabled by default.
+- Optional confirmation requirements for write operations.
+
+There is no mode in which the model keeps calling tools until it decides on
+its own to stop. When the round limit is reached, the loop ends and the
+response is returned with whatever was gathered.
+
+<Aside type="note" title="Why a ceiling rather than a budget">
+  A round limit is a property a reviewer can check by reading the
+  configuration. A cost or time budget is a property you find out about after
+  the fact. The framework picks the one you can reason about in advance.
+</Aside>
+
+## Where each concept runs
+
+Mapping the three concepts onto the request flow:
+
+| Step | What runs |
+| --- | --- |
+| 5 | Static context is retrieved from Chroma |
+| 6 | Connectors resolve dynamic context |
+| 7 | Tools and operations are assembled for this request |
+| 8 | The model provider is called |
+| 9 | Allowed tool calls execute, within the round limit |
+| 10 | Messages, memory, and audit logs are written |
+
+Steps 6, 7, and 9 are the ones your own code participates in.
+
+## Next
+
+- [Configuration](/docs/configuration/) — how extension config is stored and
+  edited.
+- [CLI reference](/docs/cli/) — `add-connector` and `add-operation`.

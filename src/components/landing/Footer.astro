@@ -1,0 +1,155 @@
+---
+import Logo from '~/components/Logo.astro';
+import LangSwitch from '~/components/LangSwitch.astro';
+import { localeHref, type Locale } from '~/lib/url';
+import { strings } from '~/i18n';
+import {
+  REPO,
+  REPO_EXAMPLES,
+  REPO_SKILLS,
+  REPO_WEBSITE,
+  LICENSE,
+} from '~/lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = strings(locale);
+
+const repos = [
+  { label: t.footer.framework, href: REPO },
+  { label: t.footer.examples, href: REPO_EXAMPLES },
+  { label: t.footer.skills, href: REPO_SKILLS },
+  { label: t.footer.website, href: REPO_WEBSITE },
+];
+
+const resources = [
+  { label: t.start.linkInstall, href: localeHref(locale, '/docs/installation/') },
+  { label: t.start.linkQuickstart, href: localeHref(locale, '/docs/quickstart/') },
+  { label: t.start.linkCli, href: localeHref(locale, '/docs/cli/') },
+  { label: t.footer.license, href: LICENSE },
+];
+---
+
+<footer class="ib-footer">
+  <div class="ib-footer__inner">
+    <div class="ib-footer__brand">
+      <Logo size="1.65rem" label={null} />
+      <p class="ib-footer__tagline">{t.footer.tagline}</p>
+    </div>
+
+    <nav class="ib-footer__col" aria-labelledby="footer-repos">
+      <h2 class="ib-footer__heading" id="footer-repos">{t.footer.repos}</h2>
+      <ul>
+        {
+          repos.map(({ label, href }) => (
+            <li>
+              <a href={href} rel="noopener">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav class="ib-footer__col" aria-labelledby="footer-resources">
+      <h2 class="ib-footer__heading" id="footer-resources">
+        {t.footer.resources}
+      </h2>
+      <ul>
+        {
+          resources.map(({ label, href }) => (
+            <li>
+              <a href={href}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div class="ib-footer__meta">
+    <p>{t.footer.licenseNote}</p>
+    <LangSwitch locale={locale} pathname={Astro.url.pathname} />
+  </div>
+</footer>
+
+<style>
+  .ib-footer {
+    border-top: 1px solid var(--ib-rule);
+    padding: var(--ib-s16) 0 var(--ib-s8);
+  }
+
+  .ib-footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--ib-s8);
+  }
+
+  .ib-footer__tagline {
+    margin: var(--ib-s4) 0 0;
+    max-width: 30ch;
+    font-family: var(--ib-font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ib-ink-muted);
+  }
+
+  .ib-footer__heading {
+    font-family: var(--ib-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ib-ink-muted);
+    margin: 0 0 var(--ib-s4);
+  }
+
+  .ib-footer__col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--ib-s2);
+  }
+
+  .ib-footer__col a {
+    font-family: var(--ib-font-mono);
+    font-size: 0.8125rem;
+    color: var(--ib-ink);
+    text-decoration: none;
+    transition: color var(--ib-ease);
+  }
+
+  .ib-footer__col a:hover {
+    color: var(--ib-accent);
+  }
+
+  .ib-footer__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ib-s4);
+    margin-top: var(--ib-s16);
+    padding-top: var(--ib-s6);
+    border-top: 1px solid var(--ib-rule);
+  }
+
+  .ib-footer__meta p {
+    margin: 0;
+    font-family: var(--ib-font-mono);
+    font-size: 0.75rem;
+    color: var(--ib-ink-muted);
+  }
+
+  @media (max-width: 46rem) {
+    .ib-footer__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ib-s8);
+    }
+  }
+</style>

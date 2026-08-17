@@ -1,0 +1,33 @@
+---
+/**
+ * Starlight override: put the real lockup in the docs header.
+ *
+ * Stock Starlight expects two logo images and hides one per theme. The
+ * inlined `Logo` component needs neither, because its mark takes
+ * `currentColor` and its accent takes `var(--ib-accent)` — the theme toggle
+ * recolours it directly.
+ *
+ * The link goes to the landing page for the active locale rather than to the
+ * docs index. The sidebar already covers docs navigation; the logo is the way
+ * back out to the site.
+ */
+import Logo from '~/components/Logo.astro';
+import { localeHref, type Locale } from '~/lib/url';
+
+const locale: Locale =
+  Astro.locals.starlightRoute.locale === 'es' ? 'es' : 'en';
+---
+
+<a href={localeHref(locale, '/')} class="site-title" aria-label="InitBots">
+  <Logo size="1.6rem" label={null} />
+</a>
+
+<style>
+  .site-title {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    text-decoration: none;
+    color: var(--ib-ink-strong);
+  }
+</style>

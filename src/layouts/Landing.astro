@@ -1,0 +1,88 @@
+---
+/**
+ * Document shell for the landing pages.
+ *
+ * The landing is fixed dark: it never writes `data-theme` and never reads
+ * `prefers-color-scheme`, so the dark token block is its only palette. The
+ * docs, which do toggle, get their theming through Starlight instead.
+ */
+import '~/styles/fonts.css';
+import '~/styles/tokens.css';
+import '~/styles/landing.css';
+
+import Nav from '~/components/landing/Nav.astro';
+import Footer from '~/components/landing/Footer.astro';
+import { href, absolute, type Locale } from '~/lib/url';
+import { strings, locales } from '~/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = strings(locale);
+
+const canonical = absolute(locale === 'en' ? '/' : '/es/', Astro.site);
+const ogImage = absolute('/og/initbots.png', Astro.site);
+---
+
+<!doctype html>
+<html lang={locale} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+
+    {/* Root serves English; `x-default` points there for unmatched locales. */}
+    {
+      locales.map(({ code, lang }) => (
+        <link
+          rel="alternate"
+          hreflang={lang}
+          href={absolute(code === 'en' ? '/' : '/es/', Astro.site)}
+        />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={absolute('/', Astro.site)} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="InitBots" />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'es_ES'} />
+    <meta
+      property="og:locale:alternate"
+      content={locale === 'en' ? 'es_ES' : 'en_US'}
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.meta.title} />
+    <meta name="twitter:description" content={t.meta.description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="theme-color" content="#0E1217" />
+  </head>
+
+  <body>
+    <a class="ib-skip" href="#main">{t.nav.skip}</a>
+
+    <Nav locale={locale} />
+
+    {/* No `.ib-wrap` here: sections carry their own, so a section can paint
+        edge to edge while its contents stay on the 1200px measure. */}
+    <main id="main">
+      <slot />
+    </main>
+
+    <div class="ib-wrap">
+      <Footer locale={locale} />
+    </div>
+  </body>
+</html>

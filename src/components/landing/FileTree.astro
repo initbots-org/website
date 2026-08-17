@@ -1,0 +1,91 @@
+---
+/**
+ * Renders an indented project tree.
+ *
+ * The input is the literal indented text from the framework's architecture
+ * notes rather than a nested data structure, so the tree on this page and the
+ * tree in the source document stay the same string. Directories are the lines
+ * ending in a slash; they take the accent, files stay in body ink.
+ */
+interface Props {
+  tree: string;
+  caption?: string;
+  /** Drop the frame. For panels nested inside a larger bordered showcase. */
+  flush?: boolean;
+  class?: string;
+}
+
+const { tree, caption, flush = false, class: className } = Astro.props;
+
+const lines = tree.split('\n').map((line) => {
+  const depth = (line.length - line.trimStart().length) / 2;
+  const name = line.trim();
+  return { depth, name, isDir: name.endsWith('/') };
+});
+---
+
+<figure class:list={['ib-tree', flush && 'is-flush', className]}>
+  {caption && <figcaption class="ib-tree__caption">{caption}</figcaption>}
+  <ul class="ib-tree__list">
+    {
+      lines.map(({ depth, name, isDir }) => (
+        <li
+          class:list={['ib-tree__row', isDir && 'is-dir']}
+          style={`--depth: ${depth}`}
+        >
+          <span class="ib-tree__name">{name}</span>
+        </li>
+      ))
+    }
+  </ul>
+</figure>
+
+<style>
+  .ib-tree {
+    margin: 0;
+    border: 1px solid var(--ib-rule);
+    border-radius: var(--ib-radius);
+    background: var(--ib-surface);
+    overflow: hidden;
+  }
+
+  .ib-tree.is-flush {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .ib-tree__caption {
+    font-family: var(--ib-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ib-ink-muted);
+    padding: var(--ib-s3) var(--ib-s4);
+    border-bottom: 1px solid var(--ib-rule);
+  }
+
+  .ib-tree__list {
+    list-style: none;
+    margin: 0;
+    padding: var(--ib-s4);
+    font-family: var(--ib-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .ib-tree__row {
+    position: relative;
+    padding-left: calc(var(--depth) * 1.25rem);
+    color: var(--ib-ink);
+    white-space: nowrap;
+  }
+
+  /* Indentation and the accent on directories carry the hierarchy on their
+     own. Guide rules were tried here and read as noise at this scale. */
+  .ib-tree__row.is-dir .ib-tree__name {
+    color: var(--ib-accent);
+  }
+</style>

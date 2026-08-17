@@ -1,0 +1,172 @@
+---
+/**
+ * The landing page body, shared by both locales.
+ *
+ * `src/pages/index.astro` and `src/pages/es/index.astro` are thin wrappers
+ * around this, so the two locales cannot drift structurally — only their
+ * strings differ, and those are type-checked against each other in `src/i18n`.
+ *
+ * Sections are no longer numbered. What used to be "01 — The whole
+ * application" now opens the hero, and the rest alternate between the page
+ * ground and a full-bleed band so the page has a rhythm. `tone="bare"`
+ * follows a band, whose own bottom hairline already divides the two.
+ *
+ * The hero's kicker and the strip of dependency names that sat under it were
+ * both cut: the stack is named in the sections that explain it, and the page
+ * opens on the headline rather than on a label.
+ */
+import Hero from './Hero.astro';
+import Section from './Section.astro';
+import CodePanel from './CodePanel.astro';
+import InstallBlock from './InstallBlock.astro';
+import Invariant from './Invariant.astro';
+
+import { localeHref, type Locale } from '~/lib/url';
+import { strings } from '~/i18n';
+import { chatRequest } from '~/i18n/snippets';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = strings(locale);
+
+const docLinks = [
+  { label: t.start.linkInstall, path: '/docs/installation/' },
+  { label: t.start.linkQuickstart, path: '/docs/quickstart/' },
+  { label: t.start.linkConfiguration, path: '/docs/configuration/' },
+  { label: t.start.linkConcepts, path: '/docs/concepts/' },
+  { label: t.start.linkCli, path: '/docs/cli/' },
+];
+---
+
+<Hero locale={locale} />
+
+<Section id="extend" eyebrow={t.extend.eyebrow} title={t.extend.label} tone="plain">
+  <Fragment slot="intro">
+    <p class="ib-lead">{t.extend.lead}</p>
+    <p class="ib-body">{t.extend.body}</p>
+  </Fragment>
+
+  <ul class="ib-cards">
+    <li class="ib-card">
+      <h3>{t.extend.connectorTitle}</h3>
+      <p>{t.extend.connectorBody}</p>
+    </li>
+    <li class="ib-card">
+      <h3>{t.extend.operationTitle}</h3>
+      <p>{t.extend.operationBody}</p>
+    </li>
+    <li class="ib-card">
+      <h3>{t.extend.toolTitle}</h3>
+      <p>{t.extend.toolBody}</p>
+    </li>
+  </ul>
+
+  <p class="ib-note">{t.extend.note}</p>
+</Section>
+
+<Section id="bounded" eyebrow={t.bounded.eyebrow} title={t.bounded.label} tone="band">
+  <Fragment slot="intro">
+    <p class="ib-lead">{t.bounded.lead}</p>
+    <p class="ib-body">{t.bounded.body}</p>
+  </Fragment>
+
+  <ul class="ib-ticks">
+    {t.bounded.items.map((item) => <li>{item}</li>)}
+  </ul>
+</Section>
+
+<Section id="api" eyebrow={t.api.eyebrow} title={t.api.label} tone="bare">
+  <div class="ib-aside">
+    <div>
+      <p class="ib-lead">{t.api.lead}</p>
+      <p class="ib-body">{t.api.body}</p>
+    </div>
+    <CodePanel code={chatRequest} lang="http" caption={t.api.codeCaption} />
+  </div>
+</Section>
+
+<Section id="local" eyebrow={t.local.eyebrow} title={t.local.label}>
+  <Fragment slot="intro">
+    <p class="ib-lead">{t.local.lead}</p>
+    <p class="ib-body">{t.local.body}</p>
+  </Fragment>
+
+  <ul class="ib-cards">
+    <li class="ib-card">
+      <h3>{t.local.relationalTitle}</h3>
+      <p>{t.local.relationalBody}</p>
+    </li>
+    <li class="ib-card">
+      <h3>{t.local.vectorTitle}</h3>
+      <p>{t.local.vectorBody}</p>
+    </li>
+  </ul>
+</Section>
+
+<Section id="admin" eyebrow={t.admin.eyebrow} title={t.admin.label}>
+  <Fragment slot="intro">
+    <p class="ib-lead">{t.admin.lead}</p>
+    <p class="ib-body">{t.admin.body}</p>
+  </Fragment>
+
+  <dl class="ib-scope">
+    <div>
+      <dt>{t.admin.manages}</dt>
+      <dd>{t.admin.managesList}</dd>
+    </div>
+    <div class="is-negative">
+      <dt>{t.admin.notManages}</dt>
+      <dd>{t.admin.notManagesList}</dd>
+    </div>
+  </dl>
+</Section>
+
+{/* The centrepiece: the product's invariants as negative space. */}
+<Section
+  id="invariants"
+  eyebrow={t.invariants.eyebrow}
+  title={t.invariants.label}
+  tone="band"
+>
+  <Fragment slot="intro">
+    <p class="ib-lead">{t.invariants.lead}</p>
+    <p class="ib-body">{t.invariants.body}</p>
+  </Fragment>
+
+  <ul class="ib-invariants">
+    {
+      t.invariants.items.map(({ title, body }) => (
+        <Invariant title={title} body={body} />
+      ))
+    }
+  </ul>
+</Section>
+
+<Section id="start" eyebrow={t.start.eyebrow} title={t.start.label} tone="bare">
+  <Fragment slot="intro">
+    <p class="ib-lead">{t.start.lead}</p>
+    <p class="ib-body">{t.start.body}</p>
+  </Fragment>
+
+  <div class="ib-cta">
+    <div class="ib-cta__install">
+      <InstallBlock uvNote={t.start.uvNote} pipNote={t.start.pipNote} />
+    </div>
+
+    <div class="ib-cta__links">
+      <p class="ib-label">{t.start.docsLinks}</p>
+      <ul class="ib-doclinks">
+        {
+          docLinks.map(({ label, path }) => (
+            <li>
+              <a href={localeHref(locale, path)}>{label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Section>

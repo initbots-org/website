@@ -1,0 +1,309 @@
+---
+/**
+ * The hero.
+ *
+ * Two changes from the first version, both asked for. The section index ("00")
+ * is gone, and the headline is no longer boxed into 16ch inside a column
+ * narrowed by an index gutter — it ran to three lines of mono at 4rem. It now
+ * has the full measure and breaks in two.
+ *
+ * It also absorbs what used to be section 01: the generated tree beside the
+ * three-line entry point. Showing the whole application directly under the
+ * claim is a stronger opening than restating the claim and then showing it,
+ * and it removes a section that repeated the hero.
+ *
+ * Motion stays to the blinking cursor. The background glow and the grid are
+ * static, and neither reveals on scroll.
+ */
+import FileTree from './FileTree.astro';
+import CodePanel from './CodePanel.astro';
+import { localeHref, type Locale } from '~/lib/url';
+import { strings } from '~/i18n';
+import { installUv, projectTree, mainPy } from '~/i18n/snippets';
+import { REPO } from '~/lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = strings(locale);
+---
+
+<section class="ib-hero" id="top" aria-labelledby="hero-h">
+  <div class="ib-hero__glow" aria-hidden="true"></div>
+  <div class="ib-hero__field" aria-hidden="true"></div>
+
+  <div class="ib-wrap ib-hero__inner">
+    <h1 class="ib-hero__h1" id="hero-h">{t.hero.h1}</h1>
+
+    <p class="ib-hero__sub">{t.hero.sub}</p>
+
+    <div class="ib-hero__actions">
+      <a class="ib-btn ib-btn--primary" href={localeHref(locale, '/docs/')}>
+        {t.hero.ctaDocs}
+      </a>
+      <a class="ib-btn" href={REPO} rel="noopener">{t.hero.ctaGitHub}</a>
+
+      <div class="ib-hero__install">
+        <span class="ib-hero__prompt" aria-hidden="true">$</span>
+        <code>{installUv}</code>
+        <span class="ib-hero__cursor" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <figure class="ib-hero__showcase">
+      <figcaption class="ib-hero__showcaseBar">
+        <span class="ib-hero__showcaseLabel">{t.app.label}</span>
+        <span class="ib-hero__showcaseMeta">my-bot</span>
+      </figcaption>
+
+      <div class="ib-hero__panes">
+        <FileTree tree={projectTree} caption={t.app.treeCaption} flush />
+        <CodePanel code={mainPy} lang="python" caption={t.app.codeCaption} flush />
+      </div>
+
+      <p class="ib-hero__showcaseNote">{t.app.body}</p>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .ib-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: var(--ib-s24) 0 var(--ib-s16);
+  }
+
+  /*
+   * A hairline grid fading out, with a mint wash over it. This is the one
+   * place the "no gradients" rule in PLAN.md §3 is relaxed, and it is why the
+   * page now reads as a landing rather than as the first page of a
+   * specification. Both layers are decorative, behind the content, and inert.
+   *
+   * They are two elements rather than an element and its `::after`, because a
+   * `mask-image` applies to descendants too — the grid's fade was eating the
+   * wash.
+   */
+  .ib-hero__field,
+  .ib-hero__field::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .ib-hero__field {
+    background-image: linear-gradient(
+        to right,
+        var(--ib-rule) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, var(--ib-rule) 1px, transparent 1px);
+    background-size: 4.5rem 4.5rem;
+    mask-image: radial-gradient(
+      75% 70% at 30% 25%,
+      #000 0%,
+      rgba(0, 0, 0, 0.4) 50%,
+      transparent 85%
+    );
+  }
+
+  .ib-hero__glow {
+    position: absolute;
+    inset: -30% -10% 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        50rem 34rem at 22% 22%,
+        rgba(67, 180, 148, 0.2),
+        transparent 65%
+      ),
+      radial-gradient(
+        34rem 24rem at 82% 6%,
+        rgba(67, 180, 148, 0.09),
+        transparent 68%
+      );
+  }
+
+  .ib-hero__inner {
+    position: relative;
+  }
+
+  .ib-hero__h1 {
+    font-family: var(--ib-font-mono);
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    color: var(--ib-ink-strong);
+    margin: 0;
+    /* 26ch of mono at 4.25rem is ~1000px — two lines on the 1200px measure,
+       where 16ch forced three. */
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+
+  .ib-hero__sub {
+    font-family: var(--ib-font-serif);
+    font-size: 1.1875rem;
+    line-height: 1.65;
+    color: var(--ib-ink);
+    max-width: 64ch;
+    margin: var(--ib-s6) 0 0;
+    text-wrap: pretty;
+  }
+
+  .ib-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ib-s3);
+    margin-top: var(--ib-s8);
+  }
+
+  .ib-hero__install {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ib-s2);
+    margin-left: var(--ib-s3);
+    padding: 0.5rem var(--ib-s4);
+    border: 1px solid var(--ib-rule);
+    border-radius: var(--ib-radius);
+    background: var(--ib-sunken);
+  }
+
+  .ib-hero__install code {
+    font-family: var(--ib-font-mono);
+    font-size: 0.875rem;
+    color: var(--ib-ink-strong);
+  }
+
+  .ib-hero__prompt {
+    font-family: var(--ib-font-mono);
+    font-size: 0.875rem;
+    color: var(--ib-accent);
+    user-select: none;
+  }
+
+  .ib-hero__cursor {
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    background: var(--ib-accent);
+    animation: ib-blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes ib-blink {
+    0%,
+    50% {
+      opacity: 1;
+    }
+    51%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ---- The product shot -------------------------------------------------- */
+
+  .ib-hero__showcase {
+    margin: var(--ib-s16) 0 0;
+    border: 1px solid var(--ib-rule-strong);
+    border-radius: var(--ib-radius);
+    background: var(--ib-surface);
+    overflow: hidden;
+  }
+
+  .ib-hero__showcaseBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ib-s4);
+    padding: var(--ib-s3) var(--ib-s4);
+    border-bottom: 1px solid var(--ib-rule);
+    background: var(--ib-sunken);
+    font-family: var(--ib-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .ib-hero__showcaseLabel {
+    color: var(--ib-ink-strong);
+  }
+
+  .ib-hero__showcaseMeta {
+    color: var(--ib-ink-muted);
+    letter-spacing: 0.06em;
+    text-transform: none;
+  }
+
+  .ib-hero__panes {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .ib-hero__panes > :first-child {
+    border-inline-end: 1px solid var(--ib-rule);
+  }
+
+  /* main.py is three lines against a twelve-row tree. Left to stretch it
+     would sit in the top corner of a mostly empty pane; centred, the empty
+     space reads as the point being made. */
+  .ib-hero__panes > :global(figure:last-child) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ib-hero__panes > :global(figure:last-child .ib-panel__code) {
+    flex: 1;
+    display: grid;
+    align-content: center;
+  }
+
+  .ib-hero__panes > :global(figure:last-child pre) {
+    padding: var(--ib-s6) var(--ib-s4);
+    font-size: 0.9375rem;
+    line-height: 1.9;
+  }
+
+  .ib-hero__showcaseNote {
+    margin: 0;
+    padding: var(--ib-s4);
+    border-top: 1px solid var(--ib-rule);
+    background: var(--ib-sunken);
+    font-family: var(--ib-font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--ib-ink-muted);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 52rem) {
+    .ib-hero__panes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ib-hero__panes > :first-child {
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--ib-rule);
+    }
+  }
+
+  @media (max-width: 46rem) {
+    .ib-hero {
+      padding: var(--ib-s16) 0 var(--ib-s12);
+    }
+
+    .ib-hero__install {
+      margin-left: 0;
+    }
+
+    .ib-hero__showcase {
+      margin-top: var(--ib-s12);
+    }
+  }
+</style>

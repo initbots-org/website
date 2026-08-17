@@ -1,0 +1,8 @@
+{
+  "search.label": "Search the docs",
+  "search.ctrlKey": "Ctrl",
+  "themeSelect.accessibleLabel": "Theme",
+  "languageSelect.accessibleLabel": "Language",
+  "page.editLink": "Edit this page on GitHub",
+  "404.text": "That page does not exist."
+}

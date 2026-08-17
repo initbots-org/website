@@ -1,0 +1,76 @@
+---
+/**
+ * One entry in section 07, the list of things the framework deliberately
+ * refuses to do.
+ *
+ * The title is set in mono and reads as a negation; the body explains what
+ * holds instead. The leading rule is what makes the set read as a schedule of
+ * constraints rather than a list of features with "no" typed in front.
+ */
+interface Props {
+  title: string;
+  body: string;
+}
+
+const { title, body } = Astro.props;
+---
+
+<li class="ib-invariant">
+  <h3 class="ib-invariant__title">{title}</h3>
+  <p class="ib-invariant__body">{body}</p>
+</li>
+
+<style>
+  .ib-invariant {
+    padding: var(--ib-s6) 0;
+    border-top: 1px solid var(--ib-rule);
+  }
+
+  .ib-invariant:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .ib-invariant__title {
+    font-family: var(--ib-font-mono);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ib-ink-strong);
+    margin: 0 0 var(--ib-s2);
+    text-wrap: balance;
+  }
+
+  /* Every title in this list is a negation, so the marker is one too. It is
+     the only decoration in the section, and it earns it. */
+  .ib-invariant__title::before {
+    content: '✕';
+    display: inline-block;
+    width: 1.25rem;
+    margin-right: var(--ib-s2);
+    font-size: 0.75rem;
+    color: var(--ib-accent);
+  }
+
+  .ib-invariant__body {
+    margin: 0;
+    max-width: 62ch;
+    font-family: var(--ib-font-serif);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ib-ink);
+  }
+
+  @media (min-width: 60rem) {
+    .ib-invariant {
+      display: grid;
+      grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+      gap: var(--ib-s8);
+      align-items: start;
+    }
+
+    .ib-invariant__title {
+      margin-bottom: 0;
+    }
+  }
+</style>

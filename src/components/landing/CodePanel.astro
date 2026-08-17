@@ -1,0 +1,83 @@
+---
+/**
+ * Mono panel for literal source. Shows file contents and requests only —
+ * never CLI output. Inventing stdout here would quietly commit the eventual
+ * implementation to printing whatever this page happened to show.
+ *
+ * Highlighting runs through Shiki with the same theme object the docs use, so
+ * a Python block on the landing and the same block in the docs tokenise
+ * identically.
+ */
+import { Code } from 'astro:components';
+import { ecDark } from '~/styles/ec-themes.mjs';
+
+interface Props {
+  code: string;
+  lang?: string;
+  /** Filename or role, shown in the panel's header strip. */
+  caption?: string;
+  /** Drop the frame. For panels nested inside a larger bordered showcase. */
+  flush?: boolean;
+  class?: string;
+}
+
+const {
+  code,
+  lang = 'text',
+  caption,
+  flush = false,
+  class: className,
+} = Astro.props;
+---
+
+<figure class:list={['ib-panel', flush && 'is-flush', className]}>
+  {caption && <figcaption class="ib-panel__caption">{caption}</figcaption>}
+  <div class="ib-panel__code">
+    <Code code={code} lang={lang as any} theme={ecDark as any} />
+  </div>
+</figure>
+
+<style>
+  .ib-panel {
+    margin: 0;
+    border: 1px solid var(--ib-rule);
+    border-radius: var(--ib-radius);
+    background: var(--ib-surface);
+    overflow: hidden;
+  }
+
+  .ib-panel.is-flush {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .ib-panel__caption {
+    font-family: var(--ib-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ib-ink-muted);
+    padding: var(--ib-s3) var(--ib-s4);
+    border-bottom: 1px solid var(--ib-rule);
+  }
+
+  .ib-panel__code {
+    overflow-x: auto;
+  }
+
+  .ib-panel__code :global(pre) {
+    margin: 0;
+    padding: var(--ib-s4);
+    background: transparent !important;
+    font-family: var(--ib-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+
+  .ib-panel__code :global(code) {
+    font-family: inherit;
+  }
+</style>

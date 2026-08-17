@@ -1,0 +1,108 @@
+---
+title: Instalación
+description: Añada initbots a un proyecto con uv o pip, y verifique la instalación.
+sidebar:
+  label: Instalación
+  order: 2
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+InitBots se distribuye como un único paquete de Python, `initbots`. Contiene el
+runtime, la CLI, el servidor FastAPI, las interfaces de extensión y el panel de
+administración opcional — no hay un paquete de servidor aparte ni un paquete de
+admin aparte que mantener sincronizados.
+
+## Requisitos
+
+| | |
+| --- | --- |
+| Python | 3.11 o superior |
+| Plataforma | Linux, macOS o Windows |
+| Almacenamiento | Ninguno al principio — SQLite y Chroma escriben en archivos locales |
+
+No hace falta nada más para ejecutar un bot en local. Se necesita una clave de
+API de un proveedor de modelos antes de que el bot pueda responder algo, pero
+no antes de que arranque.
+
+## Instalar
+
+<Tabs syncKey="installer">
+  <TabItem label="uv">
+
+```bash
+uv add initbots
+```
+
+`uv` es el instalador recomendado. Resuelve y fija el conjunto de dependencias
+en un solo paso, y es la herramienta que asumen los ejemplos del propio
+proyecto.
+
+Para probar la CLI sin añadirla a un proyecto:
+
+```bash
+uvx initbots --help
+```
+
+  </TabItem>
+  <TabItem label="pip">
+
+```bash
+pip install initbots
+```
+
+Use un entorno virtual. El paquete arrastra FastAPI, Pydantic, SQLAlchemy,
+Alembic y Chroma, que es más de lo que conviene tener en el intérprete del
+sistema:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install initbots
+```
+
+  </TabItem>
+</Tabs>
+
+## Verificar
+
+<Steps>
+
+1. Compruebe que la CLI se resuelve.
+
+   ```bash
+   initbots --version
+   ```
+
+2. Compruebe que el paquete importa y expone el punto de entrada público.
+
+   ```bash
+   python -c "from initbots import init_bot; print(init_bot)"
+   ```
+
+   `init_bot()` es el punto de entrada público canónico. Si esa importación
+   funciona, la instalación está completa.
+
+</Steps>
+
+<Aside type="tip" title="Todavía no hay nada que configurar">
+  El paso de instalación no crea un proyecto, ni una base de datos, ni un
+  archivo de configuración. `initbots init` hace las tres cosas. Véase la
+  [Guía rápida](/es/docs/quickstart/).
+</Aside>
+
+## Qué se instala
+
+La distribución incluye un único paquete importable con el runtime, la CLI, el
+servidor, la configuración, los proveedores de modelos, la recuperación de
+contexto, las interfaces de extensión, los tools, la memoria, la autenticación,
+las bases de datos, la API compatible con OpenAI y el panel de administración.
+
+El admin viaja incluido pero no se monta. Permanece inerte hasta que usted lo
+activa en la configuración o pasa `--admin` a `initbots run`, algo que se cubre
+en [Configuración](/es/docs/configuration/).
+
+## Siguiente
+
+Genere un proyecto y haga una primera petición:
+[Guía rápida](/es/docs/quickstart/).

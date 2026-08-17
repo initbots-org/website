@@ -1,0 +1,154 @@
+---
+title: CLI reference
+description: Every command the initbots CLI ships, with flags.
+sidebar:
+  label: CLI reference
+  order: 6
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The CLI ships with the package. Eight commands cover project creation, running,
+data, and administration.
+
+| Command | Purpose |
+| --- | --- |
+| [`initbots init`](#initbots-init) | Generate a new project |
+| [`initbots run`](#initbots-run) | Run the application |
+| [`initbots ingest`](#initbots-ingest) | Index knowledge into the vector database |
+| [`initbots migrate`](#initbots-migrate) | Apply relational database migrations |
+| [`initbots admin create-user`](#initbots-admin-create-user) | Create an admin user |
+| [`initbots add-connector`](#initbots-add-connector) | Scaffold a connector |
+| [`initbots add-operation`](#initbots-add-operation) | Scaffold an operation |
+| [`initbots infra init`](#initbots-infra-init) | Generate deployment scaffolding |
+
+## `initbots init`
+
+Generates a new project directory.
+
+```bash
+initbots init my-bot
+```
+
+Creates `initbots.toml`, the `app/` package with `main.py` and empty
+`connectors/`, `operations/`, and `prompts/` directories, plus `knowledge/`
+and `data/`. The generated `app/main.py` is three lines and is meant to stay
+that way.
+
+## `initbots run`
+
+Runs the application.
+
+```bash
+initbots run
+initbots run --admin
+initbots run --no-admin
+```
+
+| Flag | Effect |
+| --- | --- |
+| `--admin` | Mount the admin panel for this process, whatever the configuration says |
+| `--no-admin` | Do not mount the admin panel for this process, whatever the configuration says |
+
+Both flags override `initbots.toml` for the current process only. Neither one
+writes anything back to configuration, so a maintenance run with `--admin`
+does not leave the admin enabled afterwards.
+
+Without either flag, the admin follows the `[admin]` section of your
+configuration, which is off by default.
+
+<Aside type="note" title="The admin still needs a user">
+  `--admin` mounts the panel. It does not create an account and it does not
+  bypass authentication. See
+  [`initbots admin create-user`](#initbots-admin-create-user).
+</Aside>
+
+## `initbots ingest`
+
+Indexes static knowledge into the vector database.
+
+```bash
+initbots ingest ./knowledge
+```
+
+Reads the documents under the given path, chunks them, and writes the chunks to
+the configured Chroma database. Run it again after the source documents change
+— retrieval reads the index, not the folder.
+
+This step is optional. A bot with no ingested knowledge runs; it just answers
+without static context retrieval.
+
+## `initbots migrate`
+
+Applies migrations to the configured relational database.
+
+```bash
+initbots migrate
+```
+
+Run it after installing, and after any upgrade that ships a schema change. The
+default target is the SQLite file under `data/`; if you have pointed the
+database URL elsewhere, that is what gets migrated.
+
+## `initbots admin create-user`
+
+Creates an administrative user.
+
+```bash
+initbots admin create-user
+```
+
+The first invocation creates the initial superuser. Subsequent users receive
+explicit permissions per administrative capability rather than inheriting a
+role from whoever created them.
+
+Admin authentication is independent of client API authentication. Disabling API
+auth for clients does not create an unauthenticated path into the admin.
+
+## `initbots add-connector`
+
+Scaffolds a new connector.
+
+```bash
+initbots add-connector
+```
+
+Writes a connector module under `app/connectors/` with a Pydantic
+configuration model already in place. The admin derives its forms and
+validation from that model's JSON Schema, so filling it in is what gives the
+connector an admin interface.
+
+See [Connectors, Operations & Tools](/docs/concepts/#connector).
+
+## `initbots add-operation`
+
+Scaffolds a new operation.
+
+```bash
+initbots add-operation
+```
+
+Writes an operation module under `app/operations/`, with the configuration
+model and the permission and confirmation hooks in place. Operations are
+permissioned, logged, and bounded — the scaffolding reflects that rather than
+leaving it to you to remember.
+
+See [Connectors, Operations & Tools](/docs/concepts/#operation).
+
+## `initbots infra init`
+
+Generates deployment scaffolding.
+
+```bash
+initbots infra init docker-compose
+```
+
+Emits infrastructure files for the named target. `docker-compose` is the target
+covered here; run the command without a target to see what else the installed
+version supports.
+
+## Next
+
+- [Quickstart](/docs/quickstart/) — these commands in the order you first need
+  them.
+- [Configuration](/docs/configuration/) — what the flags above override.

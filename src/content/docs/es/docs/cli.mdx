@@ -1,0 +1,154 @@
+---
+title: Referencia de la CLI
+description: Todos los comandos que trae la CLI de initbots, con sus flags.
+sidebar:
+  label: Referencia de la CLI
+  order: 6
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+La CLI viene con el paquete. Ocho comandos cubren la creación del proyecto, la
+ejecución, los datos y la administración.
+
+| Comando | Para qué sirve |
+| --- | --- |
+| [`initbots init`](#initbots-init) | Generar un proyecto nuevo |
+| [`initbots run`](#initbots-run) | Ejecutar la aplicación |
+| [`initbots ingest`](#initbots-ingest) | Indexar conocimiento en la base vectorial |
+| [`initbots migrate`](#initbots-migrate) | Aplicar migraciones de la base relacional |
+| [`initbots admin create-user`](#initbots-admin-create-user) | Crear un usuario de admin |
+| [`initbots add-connector`](#initbots-add-connector) | Generar el esqueleto de un connector |
+| [`initbots add-operation`](#initbots-add-operation) | Generar el esqueleto de una operation |
+| [`initbots infra init`](#initbots-infra-init) | Generar la base para el despliegue |
+
+## `initbots init`
+
+Genera un directorio de proyecto nuevo.
+
+```bash
+initbots init my-bot
+```
+
+Crea `initbots.toml`, el paquete `app/` con `main.py` y los directorios vacíos
+`connectors/`, `operations/` y `prompts/`, además de `knowledge/` y `data/`. El
+`app/main.py` generado tiene tres líneas y la intención es que siga así.
+
+## `initbots run`
+
+Ejecuta la aplicación.
+
+```bash
+initbots run
+initbots run --admin
+initbots run --no-admin
+```
+
+| Flag | Efecto |
+| --- | --- |
+| `--admin` | Monta el panel de administración en este proceso, diga lo que diga la configuración |
+| `--no-admin` | No monta el panel de administración en este proceso, diga lo que diga la configuración |
+
+Ambos flags sobrescriben `initbots.toml` solo para el proceso actual. Ninguno
+escribe nada de vuelta en la configuración, así que una ejecución de
+mantenimiento con `--admin` no deja el admin activado después.
+
+Sin ninguno de los dos flags, el admin sigue la sección `[admin]` de su
+configuración, que está desactivada por defecto.
+
+<Aside type="note" title="El admin sigue necesitando un usuario">
+  `--admin` monta el panel. No crea una cuenta ni salta la autenticación. Véase
+  [`initbots admin create-user`](#initbots-admin-create-user).
+</Aside>
+
+## `initbots ingest`
+
+Indexa conocimiento estático en la base de datos vectorial.
+
+```bash
+initbots ingest ./knowledge
+```
+
+Lee los documentos de la ruta indicada, los fragmenta y escribe los fragmentos
+en la base de datos Chroma configurada. Vuelva a ejecutarlo cuando cambien los
+documentos de origen: la recuperación lee el índice, no la carpeta.
+
+Este paso es opcional. Un bot sin conocimiento ingerido funciona; simplemente
+responde sin recuperación de contexto estático.
+
+## `initbots migrate`
+
+Aplica las migraciones a la base de datos relacional configurada.
+
+```bash
+initbots migrate
+```
+
+Ejecútelo después de instalar, y después de cualquier actualización que traiga
+un cambio de esquema. El destino por defecto es el archivo SQLite bajo `data/`;
+si ha apuntado la URL de la base de datos a otro sitio, es eso lo que se migra.
+
+## `initbots admin create-user`
+
+Crea un usuario administrativo.
+
+```bash
+initbots admin create-user
+```
+
+La primera invocación crea el superusuario inicial. Los usuarios posteriores
+reciben permisos explícitos por capacidad administrativa, en lugar de heredar un
+rol de quien los creó.
+
+La autenticación del admin es independiente de la autenticación de la API de
+cliente. Desactivar la autenticación de la API para los clientes no crea una vía
+sin autenticar hacia el admin.
+
+## `initbots add-connector`
+
+Genera el esqueleto de un connector nuevo.
+
+```bash
+initbots add-connector
+```
+
+Escribe un módulo de connector bajo `app/connectors/` con un modelo de
+configuración de Pydantic ya preparado. El admin deriva sus formularios y su
+validación del JSON Schema de ese modelo, así que rellenarlo es lo que le da al
+connector una interfaz de administración.
+
+Véase [Connectors, Operations y Tools](/es/docs/concepts/#connector).
+
+## `initbots add-operation`
+
+Genera el esqueleto de una operation nueva.
+
+```bash
+initbots add-operation
+```
+
+Escribe un módulo de operation bajo `app/operations/`, con el modelo de
+configuración y los hooks de permisos y confirmación ya en su sitio. Las
+operations son permisionadas, registradas y acotadas — el esqueleto lo refleja
+en lugar de dejar que usted se acuerde.
+
+Véase [Connectors, Operations y Tools](/es/docs/concepts/#operation).
+
+## `initbots infra init`
+
+Genera la base para el despliegue.
+
+```bash
+initbots infra init docker-compose
+```
+
+Emite archivos de infraestructura para el destino indicado. `docker-compose` es
+el destino que se cubre aquí; ejecute el comando sin destino para ver qué más
+admite la versión instalada.
+
+## Siguiente
+
+- [Guía rápida](/es/docs/quickstart/) — estos comandos en el orden en que se
+  necesitan por primera vez.
+- [Configuración](/es/docs/configuration/) — lo que sobrescriben los flags de
+  arriba.

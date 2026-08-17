@@ -1,0 +1,103 @@
+---
+title: Installation
+description: Add initbots to a project with uv or pip, and verify the install.
+sidebar:
+  label: Installation
+  order: 2
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+InitBots is distributed as a single Python package, `initbots`. It contains the
+runtime, the CLI, the FastAPI server, the extension interfaces, and the
+optional admin panel — there is no separate server package and no separate
+admin package to keep in step.
+
+## Requirements
+
+| | |
+| --- | --- |
+| Python | 3.11 or newer |
+| Platform | Linux, macOS, or Windows |
+| Storage | None to start — SQLite and Chroma both write to local files |
+
+Nothing else is required to run a bot locally. A model provider API key is
+needed before the bot can answer anything, but not before it starts.
+
+## Install
+
+<Tabs syncKey="installer">
+  <TabItem label="uv">
+
+```bash
+uv add initbots
+```
+
+`uv` is the recommended installer. It resolves and locks the dependency set in
+one step, and it is the toolchain the project's own examples assume.
+
+To try the CLI without adding it to a project:
+
+```bash
+uvx initbots --help
+```
+
+  </TabItem>
+  <TabItem label="pip">
+
+```bash
+pip install initbots
+```
+
+Use a virtual environment. The package pulls in FastAPI, Pydantic, SQLAlchemy,
+Alembic, and Chroma, which is more than you want in a system interpreter:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install initbots
+```
+
+  </TabItem>
+</Tabs>
+
+## Verify
+
+<Steps>
+
+1. Check that the CLI resolves.
+
+   ```bash
+   initbots --version
+   ```
+
+2. Check that the package imports and exposes the public entry point.
+
+   ```bash
+   python -c "from initbots import init_bot; print(init_bot)"
+   ```
+
+   `init_bot()` is the canonical public entry point. If that import works, the
+   installation is complete.
+
+</Steps>
+
+<Aside type="tip" title="Nothing to configure yet">
+  The install step does not create a project, a database, or a config file.
+  `initbots init` does all three. See the [Quickstart](/docs/quickstart/).
+</Aside>
+
+## What gets installed
+
+The distribution ships one importable package with the runtime, CLI, server,
+configuration, model providers, context retrieval, extension interfaces, tools,
+memory, authentication, databases, the OpenAI-compatible API, and the admin
+panel.
+
+The admin is bundled but not mounted. It stays inert until you enable it in
+configuration or pass `--admin` to `initbots run`, which is covered in
+[Configuration](/docs/configuration/).
+
+## Next
+
+Generate a project and make a first request: [Quickstart](/docs/quickstart/).

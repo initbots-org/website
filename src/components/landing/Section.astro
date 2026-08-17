@@ -1,0 +1,98 @@
+---
+/**
+ * A landing section.
+ *
+ * This used to index every section down the left margin — 00, 01, 02 — which
+ * read as a table of contents and cost 4.5rem of measure on every line. The
+ * numbers are gone; a short mono eyebrow names the section instead, and the
+ * heading now runs the full width of the column.
+ *
+ * `tone` decides how a section sits on the page. Sections alternate between
+ * the plain ground and a full-bleed band so the page has a rhythm rather than
+ * reading as one continuous document.
+ */
+interface Props {
+  /** Anchor id, also the base of the heading's id for deep links. */
+  id: string;
+  /** Short mono label above the heading. Names the section; no numbering. */
+  eyebrow: string;
+  /** Section heading. The page's only h2 level. */
+  title: string;
+  /**
+   * `plain` — hairline above, page ground.
+   * `band` — full-bleed sunken panel, no hairline.
+   * `bare` — no hairline, page ground; for a section that follows a band.
+   */
+  tone?: 'plain' | 'band' | 'bare';
+  class?: string;
+}
+
+const { id, eyebrow, title, tone = 'plain', class: className } = Astro.props;
+---
+
+<section
+  class:list={['ib-section', `is-${tone}`, className]}
+  id={id}
+  aria-labelledby={`${id}-h`}
+>
+  <div class="ib-wrap">
+    <header class="ib-section__head">
+      <p class="ib-eyebrow">{eyebrow}</p>
+      <h2 class="ib-section__title" id={`${id}-h`}>{title}</h2>
+      <slot name="intro" />
+    </header>
+
+    <slot />
+  </div>
+</section>
+
+<style>
+  .ib-section {
+    padding: var(--ib-s24) 0;
+  }
+
+  .ib-section.is-plain {
+    border-top: 1px solid var(--ib-rule);
+  }
+
+  /* Full-bleed: the section paints edge to edge, its contents stay on the
+     1200px measure via the inner `.ib-wrap`. */
+  .ib-section.is-band {
+    background: var(--ib-sunken);
+    border-block: 1px solid var(--ib-rule);
+  }
+
+  .ib-section__head {
+    margin-bottom: var(--ib-s12);
+  }
+
+  .ib-section__title {
+    font-family: var(--ib-font-mono);
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--ib-ink-strong);
+    margin: var(--ib-s4) 0 0;
+    /* Was 22ch against a column narrowed by the index gutter, which broke a
+       one-clause heading over three lines. 32ch is what the longest heading
+       in either locale — the Spanish "Las lecturas son connectors. Las
+       escrituras son operations." — needs to sit on two. */
+    max-width: 32ch;
+    text-wrap: balance;
+  }
+
+  .ib-section__head :global(.ib-lead) {
+    margin-top: var(--ib-s6);
+  }
+
+  @media (max-width: 46rem) {
+    .ib-section {
+      padding: var(--ib-s16) 0;
+    }
+
+    .ib-section__head {
+      margin-bottom: var(--ib-s8);
+    }
+  }
+</style>

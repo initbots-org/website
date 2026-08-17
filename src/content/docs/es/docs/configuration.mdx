@@ -1,0 +1,172 @@
+---
+title: Configuración
+description: Las dos capas de configuración — el TOML y el entorno que pertenecen al despliegue, y los ajustes de ejecución gestionados por el admin — y la regla de que las credenciales en claro nunca se persisten.
+sidebar:
+  label: Configuración
+  order: 4
+---
+
+import { Aside, CardGrid, Card } from '@astrojs/starlight/components';
+
+La configuración tiene exactamente dos capas. Saber a qué capa pertenece un
+ajuste le dice quién puede cambiarlo, cuándo surte efecto el cambio y si debe
+estar en el control de versiones.
+
+<CardGrid>
+  <Card title="Propiedad del despliegue">
+    Viene de `initbots.toml` y del entorno. Lo cambia quien despliega la
+    aplicación. Se lee al arrancar.
+  </Card>
+  <Card title="Gestionada por el admin">
+    Se guarda en la base de datos relacional configurada. Se cambia desde el
+    panel de administración. Se aplica a las peticiones nuevas sin interrumpir
+    el trabajo en curso.
+  </Card>
+</CardGrid>
+
+Los ajustes gestionados por el admin sobrescriben los valores por defecto
+correspondientes del TOML. El archivo TOML establece lo que el despliegue
+permite; los registros de la base de datos recogen lo que los operadores han
+elegido dentro de ese margen.
+
+## Capa 1 — propiedad del despliegue
+
+Estos ajustes describen el entorno en el que se ejecuta la aplicación, no el
+comportamiento del bot. Viven en `initbots.toml` y en el entorno del proceso.
+
+| Aspecto | Ejemplos |
+| --- | --- |
+| Bases de datos | URL de la base relacional, ubicación de la base vectorial |
+| Rutas de datos | Dónde viven SQLite, Chroma y los archivos de conocimiento |
+| Red | Dirección de escucha y puerto |
+| Exposición del admin | Si el panel de administración se monta siquiera |
+| Arranque de autenticación | Cómo aparece el primer usuario de admin |
+| Referencias a secretos | Punteros a variables de entorno y a proveedores de secretos |
+
+Un archivo mínimo tiene este aspecto:
+
+```toml title="initbots.toml"
+[app]
+name = "my-bot"
+
+[server]
+host = "127.0.0.1"
+port = 8000
+
+[database]
+url = "sqlite:///data/app.sqlite"
+
+[vector]
+path = "data/chroma"
+
+[model]
+provider = "openai"
+name = "gpt-4o-mini"
+api_key = "${OPENAI_API_KEY}"
+
+[admin]
+enabled = false
+```
+
+Como esta capa pertenece al despliegue, va en el control de versiones — lo cual
+solo es seguro por la regla de la sección siguiente.
+
+## Capa 2 — gestionada por el admin
+
+Todo lo que un operador debería poder cambiar sin volver a desplegar vive en la
+base de datos relacional y se edita desde el panel de administración:
+
+- Ajustes de modelo y proveedor
+- Autenticación de la API y credenciales de cliente
+- Usuarios del admin y sus permisos
+- Documentos y fragmentos de conocimiento estático
+- Configuración de ejecución de los connectors
+- Permisos y políticas de confirmación de las operations
+
+Los cambios aquí se aplican a las peticiones nuevas. El trabajo ya en curso
+termina con la configuración con la que empezó, así que un cambio de ajustes
+nunca produce una respuesta configurada a medias.
+
+Cada mutación se registra con el actor autenticado y una representación
+redactada del antes y el después en el registro de auditoría. No hay forma de
+cambiar un ajuste de ejecución sin dejar ese rastro.
+
+## Las credenciales se referencian, no se guardan
+
+<Aside type="danger" title="La regla">
+  Ni `initbots.toml` ni la base de datos de ajustes pueden contener el valor en
+  claro de una credencial. Ambos pueden contener una referencia a ella.
+</Aside>
+
+Esto vale para las dos capas, y es lo que hace seguro versionar el archivo TOML
+y respaldar la base de datos de ajustes.
+
+```toml
+# Correcto: una referencia que el runtime resuelve al cargar.
+api_key = "${OPENAI_API_KEY}"
+
+# También correcto: una referencia a un proveedor externo de secretos.
+api_key = "secret://vault/prod/openai#api_key"
+
+# Incorrecto. Nunca haga esto.
+api_key = "sk-proj-abc123..."
+```
+
+Lo mismo aplica a las credenciales introducidas desde el admin: el registro
+guarda de dónde viene el secreto, no cuál es.
+
+## Configurar extensiones
+
+Los connectors y las operations declaran su configuración con modelos de
+Pydantic. El admin deriva sus formularios y su validación del JSON Schema
+resultante, en lugar de exigir código de frontend específico de cada extensión.
+
+La consecuencia práctica: basta con añadir un campo al modelo de configuración
+de un connector. El admin recoge el campo nuevo, su tipo, sus restricciones y
+su descripción sin ningún otro cambio.
+
+```python title="app/connectors/orders.py"
+from pydantic import BaseModel, Field
+
+
+class OrdersConfig(BaseModel):
+    """Configuración del connector de pedidos."""
+
+    base_url: str = Field(description="URL raíz del servicio de pedidos.")
+    timeout_seconds: float = Field(default=5.0, gt=0)
+    api_key: str = Field(description="Referencia a la credencial del servicio.")
+```
+
+Véase [Connectors, Operations y Tools](/es/docs/concepts/) para saber cómo se
+enganchan estos modelos a una extensión.
+
+## El panel de administración
+
+El admin viaja con la distribución pero solo se monta cuando está activado.
+
+```toml title="initbots.toml"
+[admin]
+enabled = true
+```
+
+`initbots run --admin` e `initbots run --no-admin` sobrescriben ese ajuste para
+el proceso actual, lo que facilita levantar el admin en una ejecución de
+mantenimiento sin cambiar la configuración desplegada.
+
+Dos propiedades se mantienen sea cual sea la forma de activarlo:
+
+- La autenticación del admin es independiente de si la autenticación de la API
+  de cliente está activada. Desactivar la autenticación de la API no abre el
+  admin.
+- El admin nunca expone ni edita código fuente Python.
+
+El superusuario inicial se crea con `initbots admin create-user`. Los usuarios
+posteriores reciben permisos explícitos por capacidad administrativa, en lugar
+de heredar un rol de quien los creó.
+
+## Siguiente
+
+- [Connectors, Operations y Tools](/es/docs/concepts/) — el modelo de
+  extensión.
+- [Referencia de la CLI](/es/docs/cli/) — incluidos los flags que sobrescriben
+  este archivo.

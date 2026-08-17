@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 88 88" role="img" aria-label="InitBots">
+  <!--
+    Standalone favicon. Browsers do not inherit page CSS into a favicon, so the
+    theme response is declared inside the file itself. Default is the light-mode
+    ink; the media query swaps to the dark-mode ink.
+  -->
+  <style>
+    .ink { stroke: #263346; }
+    .dot { fill: #1E7A5C; }
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #DDE2E8; }
+      .dot { fill: #43B494; }
+    }
+  </style>
+  <g class="ink" fill="none" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17.25 35.7V62.5C17.25 70.5 28.75 70.5 28.75 78.5V88.5L43.75 77.2H62.75A20 20 0 0 0 82.75 57.2V35.2A20 20 0 0 0 62.75 15.2H45.25"/>
+    <path d="M38.15 43.5V49"/>
+    <path d="M61.85 43.5V49"/>
+  </g>
+  <circle class="dot" cx="27.75" cy="15" r="6.6"/>
+</svg>

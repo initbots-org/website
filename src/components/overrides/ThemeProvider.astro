@@ -1,0 +1,73 @@
+---
+/**
+ * Starlight override: make dark the initial theme instead of following the
+ * operating system.
+ *
+ * Stock Starlight starts at `auto`, which means a visitor on a light desktop
+ * lands on light docs one click after a fixed-dark landing page. This seeds
+ * `starlight-theme` with `dark` on a visitor's first ever page view and then
+ * never touches it again.
+ *
+ * The seed flag is what makes that safe. Selecting "Auto" in the theme picker
+ * stores an empty string, which is indistinguishable from "never visited" —
+ * without a separate marker, this script would keep overwriting a deliberate
+ * Auto choice with dark on every load.
+ *
+ * Everything below the seed is Starlight's own provider, kept intact so the
+ * theme picker's icon swapping keeps working.
+ */
+import { Icon } from '@astrojs/starlight/components';
+---
+
+{/* Inlined, like Starlight's own, so the theme is set before first paint. */}
+<script is:inline>
+  (() => {
+    const themeKey = 'starlight-theme';
+    const seedKey = 'initbots-theme-seeded';
+    try {
+      if (!localStorage.getItem(seedKey)) {
+        localStorage.setItem(themeKey, 'dark');
+        localStorage.setItem(seedKey, '1');
+      }
+    } catch {
+      // Private browsing and blocked storage both land here. The fallback
+      // below still resolves to dark, so the default holds either way.
+    }
+  })();
+
+  window.StarlightThemeProvider = (() => {
+    let storedTheme = null;
+    try {
+      storedTheme = localStorage.getItem('starlight-theme');
+    } catch {
+      /* storage unavailable */
+    }
+    // Unlike Starlight's provider, an unset preference resolves to dark rather
+    // than to the system's colour scheme.
+    const theme = storedTheme || 'dark';
+    document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+
+    return {
+      updatePickers(theme = storedTheme || 'auto') {
+        document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+          const select = picker.querySelector('select');
+          if (select) select.value = theme;
+          const tmpl = document.querySelector('#theme-icons');
+          const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+          if (newIcon) {
+            const oldIcon = picker.querySelector('svg.label-icon');
+            if (oldIcon) {
+              oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+            }
+          }
+        });
+      },
+    };
+  })();
+</script>
+
+<template id="theme-icons">
+  <Icon name="sun" class="light" />
+  <Icon name="moon" class="dark" />
+  <Icon name="laptop" class="auto" />
+</template>

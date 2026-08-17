@@ -1,0 +1,144 @@
+---
+title: Introduction
+description: What InitBots is, what a generated application looks like, and the constraints the framework keeps.
+sidebar:
+  label: Introduction
+  order: 1
+---
+
+import { Aside, Card, CardGrid, LinkCard, FileTree } from '@astrojs/starlight/components';
+import { href } from '~/lib/url';
+
+InitBots is an opinionated Python framework for creating and operating chatbot
+backends. It exists so that shipping a chatbot does not mean rebuilding the
+infrastructure that surrounds one: an HTTP API, a model provider abstraction,
+knowledge retrieval, an extension model for reads and writes, and an admin
+panel to operate all of it.
+
+Configuration, a knowledge folder, and a few Python hooks become an
+OpenAI-compatible chatbot API.
+
+## The whole application
+
+A generated project stays small on purpose. The framework holds the runtime;
+the project holds the parts that are actually specific to your bot.
+
+<FileTree>
+
+- my-bot/
+  - initbots.toml
+  - app/
+    - main.py
+    - connectors/
+    - operations/
+    - prompts/
+      - system.md
+  - knowledge/
+  - data/
+    - app.sqlite
+    - chroma/
+
+</FileTree>
+
+`app/main.py` usually contains only this:
+
+```python title="app/main.py"
+from initbots import init_bot
+
+app = init_bot()
+```
+
+`init_bot()` returns the configured FastAPI application directly, so the file
+you deploy is the file above. There is no wrapper object to learn and no
+second framework layered over the first.
+
+## What you build with
+
+Three extension concepts cover everything a chatbot needs from the systems
+around it. Each is an explicit interface rather than a hardcoded integration.
+
+<CardGrid>
+  <Card title="Connector">
+    Reads dynamic context from an external system — fetching order status,
+    querying Confluence, loading a user profile.
+  </Card>
+  <Card title="Operation">
+    Performs a controlled write or action — opening a ticket, changing a
+    username, canceling an order. Permissioned, logged, and bounded.
+  </Card>
+  <Card title="Tool">
+    Exposes a connector, an operation, or a built-in capability to the model —
+    knowledge search, a calculator, the current time.
+  </Card>
+</CardGrid>
+
+[Connectors, Operations & Tools](/docs/concepts/) covers the model in full.
+
+## What runs underneath
+
+These are architectural defaults rather than suggestions. They are the choices
+the framework is built around.
+
+| Concern | Default |
+| --- | --- |
+| HTTP server | FastAPI |
+| Validation and schemas | Pydantic |
+| Relational storage | SQLite, through SQLAlchemy and Alembic |
+| Vector storage | A file-based Chroma database |
+| Client API | OpenAI-compatible Chat Completions |
+| Admin UI | Jinja, HTMX, and Tailwind — optional, off by default |
+
+Relational and vector storage are configured separately and scale
+independently. Moving conversation history to a hosted Postgres does not force
+a decision about the vector store.
+
+## What InitBots does not do
+
+The constraints below are as much a part of the design as the features. They
+are not a roadmap; they are decisions that stay decided.
+
+- **No unrestricted autonomy.** Tool use runs in a bounded loop with a
+  configurable maximum number of rounds. There is no mode in which the model
+  keeps calling tools until it decides on its own to stop.
+- **No web search by default.** Web search is a tool you enable deliberately,
+  per deployment.
+- **No unpermissioned writes.** Every operation carries explicit permissions
+  and may require confirmation before it runs.
+- **No source code in the admin.** The admin never exposes or edits Python.
+- **No anonymous administration.** The admin is disabled by default and always
+  requires an authenticated user.
+- **No raw credentials in storage.** `initbots.toml` and the settings database
+  hold references to environment variables and external secret providers, never
+  the secret itself.
+
+<Aside type="note" title="Scope of these docs">
+  This documentation covers installation, the first run, configuration, the
+  extension model, and the CLI. Memory, admin internals, deployment topologies,
+  and per-connector guides are deliberately left for later rather than sketched
+  thinly here.
+</Aside>
+
+## Next
+
+<CardGrid>
+  <LinkCard
+    title="Installation"
+    href={href('/docs/installation/')}
+    description="Add initbots to a project with uv or pip."
+  />
+  <LinkCard
+    title="Quickstart"
+    href={href('/docs/quickstart/')}
+    description="From an empty directory to a first chat completion."
+  />
+  <LinkCard
+    title="Configuration"
+    href={href('/docs/configuration/')}
+    description="The two configuration layers and how they interact."
+  />
+  <LinkCard
+    title="CLI reference"
+    href={href('/docs/cli/')}
+    description="Every command the framework ships."
+  />
+</CardGrid>

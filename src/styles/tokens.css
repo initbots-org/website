@@ -1,0 +1,110 @@
+/*
+ * InitBots design tokens.
+ *
+ * One token set drives both the bespoke landing page and Starlight. The
+ * landing is fixed dark; the docs default to dark and expose a toggle. That
+ * only holds together because every colour below is declared once here and
+ * consumed by name everywhere else — including `starlight.css`, which remaps
+ * Starlight's own `--sl-color-*` variables onto these.
+ *
+ * Contrast ratios in the comments are measured against `--ib-ground` for that
+ * theme. Nothing below 4.5:1 is ever used for text.
+ */
+
+:root {
+  /* ---- Type ------------------------------------------------------------ */
+  --ib-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+  --ib-font-serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+
+  /* ---- Space ----------------------------------------------------------- */
+  --ib-s1: 0.25rem;
+  --ib-s2: 0.5rem;
+  --ib-s3: 0.75rem;
+  --ib-s4: 1rem;
+  --ib-s6: 1.5rem;
+  --ib-s8: 2rem;
+  --ib-s12: 3rem;
+  --ib-s16: 4rem;
+  --ib-s24: 6rem;
+  --ib-s32: 8rem;
+  --ib-s48: 12rem;
+
+  /* ---- Measure --------------------------------------------------------- */
+  --ib-max: 1200px;
+  --ib-gutter: 1.5rem;
+  --ib-radius: 2px;
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --ib-ease: 160ms ease;
+}
+
+/*
+ * Dark. Applies to the landing page unconditionally and to the docs by
+ * default. Starlight writes `data-theme` on <html>; the landing never does,
+ * so these values are the landing's only palette.
+ */
+:root,
+:root[data-theme='dark'] {
+  --ib-ground: #0e1217; /* derived from brand navy, not neutral black */
+  --ib-surface: #141a22; /* code panels, cards */
+  --ib-sunken: #0a0d12; /* inline code, terminal panes */
+  --ib-rule: #1e2630; /* 1px hairlines — the primary structural device */
+  --ib-rule-strong: #2b3542;
+
+  --ib-ink: #dde2e8; /* body prose — 15.7:1 */
+  --ib-ink-strong: #f2f5f8; /* headings */
+  --ib-ink-muted: #96a1af; /* labels, meta — 7.25:1 */
+
+  --ib-accent: #43b494; /* brand mint, unmodified — 7.4:1 */
+  --ib-accent-dim: #2c7f68; /* rules and underlines only, never text */
+  --ib-accent-wash: rgba(67, 180, 148, 0.08);
+
+  --ib-selection: rgba(67, 180, 148, 0.24);
+  color-scheme: dark;
+}
+
+/*
+ * Light. Docs toggle only — the landing page never reaches this block.
+ *
+ * The raw mint #43B494 sits at 2.5:1 on this ground and must never be used
+ * for text here, so the accent is darkened to #1E7A5C (5.18:1). On dark the
+ * brand accent ships unmodified, which is the theme that matters most.
+ */
+:root[data-theme='light'] {
+  --ib-ground: #fdfcfc; /* sampled from the logo's own ground */
+  --ib-surface: #f4f4f1;
+  --ib-sunken: #eeeeea;
+  --ib-rule: #e4e5e1;
+  --ib-rule-strong: #d2d4cf;
+
+  --ib-ink: #263346; /* brand navy, unmodified */
+  --ib-ink-strong: #101a28;
+  --ib-ink-muted: #5c6675;
+
+  --ib-accent: #1e7a5c; /* mint darkened for AA — 5.18:1 */
+  --ib-accent-dim: #a8ccbe;
+  --ib-accent-wash: rgba(30, 122, 92, 0.07);
+
+  --ib-selection: rgba(30, 122, 92, 0.16);
+  color-scheme: light;
+}
+
+::selection {
+  background: var(--ib-selection);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ib-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

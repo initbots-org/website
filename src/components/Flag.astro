@@ -1,0 +1,63 @@
+---
+/**
+ * Locale flags for the language switcher.
+ *
+ * Drawn rather than set as emoji: `🇬🇧`/`🇪🇸` fall back to the letters "GB"
+ * and "ES" on Windows, which is exactly the label the flags are here to
+ * replace. Both are simplified to a 20×15 box so the two icons are the same
+ * size in the switcher — the Union Jack's counterchanged diagonals are
+ * invisible at this scale and are drawn centred.
+ *
+ * The rounded corner comes from the wrapper's `overflow: hidden` rather than
+ * a clip path, so neither flag needs an `id` and the component can render
+ * more than once on a page.
+ */
+import type { Locale } from '~/lib/url';
+
+interface Props {
+  code: Locale;
+  class?: string;
+}
+
+const { code, class: className } = Astro.props;
+---
+
+<span class:list={['ib-flag', className]} aria-hidden="true">
+  {
+    code === 'en' ? (
+      <svg viewBox="0 0 20 15">
+        <rect width="20" height="15" fill="#012169" />
+        <path d="M0 0 20 15M20 0 0 15" stroke="#fff" stroke-width="3.4" />
+        <path d="M0 0 20 15M20 0 0 15" stroke="#c8102e" stroke-width="1.7" />
+        <path d="M10 0V15M0 7.5H20" stroke="#fff" stroke-width="5" />
+        <path d="M10 0V15M0 7.5H20" stroke="#c8102e" stroke-width="3" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 20 15">
+        <rect width="20" height="15" fill="#c60b1e" />
+        <rect y="3.75" width="20" height="7.5" fill="#ffc400" />
+      </svg>
+    )
+  }
+</span>
+
+<style>
+  .ib-flag {
+    display: block;
+    width: 1.25rem;
+    height: 0.9375rem;
+    flex: none;
+    overflow: hidden;
+    border-radius: var(--ib-radius);
+    /* A hairline keeps the pale edge of the Spanish flag off a light docs
+       ground and the dark edge of the Union Jack off the dark one. Neutral
+       rather than tokenised, so one value works in both themes. */
+    box-shadow: inset 0 0 0 1px rgba(128, 138, 150, 0.4);
+  }
+
+  .ib-flag svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

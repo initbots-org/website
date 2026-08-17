@@ -1,0 +1,120 @@
+---
+/**
+ * Landing nav, built to the same spec as the docs header.
+ *
+ * The two are separate components — Starlight owns its own header and there
+ * is no way to hand it this one — so "unified" here means they agree on the
+ * things a visitor actually reads when crossing between halves of the site:
+ * a 3.75rem bar (`--sl-nav-height`) on a hairline, the lockup at 1.6rem, mono
+ * chrome, a GitHub mark, a rule, then the flag switcher. `starlight.css`
+ * holds the docs side of the same contract.
+ *
+ * The one deliberate difference is the theme toggle, which the docs have and
+ * the landing does not: the landing is fixed dark.
+ */
+import Logo from '~/components/Logo.astro';
+import GitHubIcon from '~/components/GitHubIcon.astro';
+import LangSwitch from '~/components/LangSwitch.astro';
+import { localeHref, type Locale } from '~/lib/url';
+import { strings } from '~/i18n';
+import { REPO } from '~/lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = strings(locale);
+---
+
+<header class="ib-nav">
+  <div class="ib-nav__inner">
+    <a class="ib-nav__brand" href={localeHref(locale, '/')} aria-label={t.nav.home}>
+      <Logo size="1.6rem" label={null} />
+    </a>
+
+    <nav class="ib-nav__links" aria-label={t.nav.docs}>
+      <a href={localeHref(locale, '/docs/')}>{t.nav.docs}</a>
+    </nav>
+
+    <div class="ib-nav__tools">
+      <a class="ib-nav__icon" href={REPO} rel="noopener" aria-label={t.nav.github}>
+        <GitHubIcon />
+      </a>
+      <LangSwitch locale={locale} pathname={Astro.url.pathname} />
+    </div>
+  </div>
+</header>
+
+<style>
+  .ib-nav {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--ib-ground) 88%, transparent);
+    backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--ib-rule);
+  }
+
+  .ib-nav__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--ib-s6);
+    height: 3.75rem; /* --sl-nav-height, so the two bars are the same bar */
+    max-width: var(--ib-max);
+    margin: 0 auto;
+    padding: 0 var(--ib-gutter);
+  }
+
+  .ib-nav__brand {
+    display: inline-flex;
+    align-items: center;
+    margin-right: auto;
+    text-decoration: none;
+    color: var(--ib-ink-strong);
+  }
+
+  .ib-nav__links {
+    display: flex;
+    align-items: center;
+    gap: var(--ib-s6);
+  }
+
+  .ib-nav__links a {
+    font-family: var(--ib-font-mono);
+    font-size: 0.8125rem;
+    color: var(--ib-ink-muted);
+    text-decoration: none;
+    transition: color var(--ib-ease);
+  }
+
+  .ib-nav__links a:hover {
+    color: var(--ib-ink-strong);
+  }
+
+  /* Icon, rule, switcher — the same right-hand cluster Starlight builds from
+     SocialIcons + its `::after` divider + the locale picker. */
+  .ib-nav__tools {
+    display: flex;
+    align-items: center;
+    gap: var(--ib-s4);
+  }
+
+  .ib-nav__icon {
+    display: flex;
+    align-items: center;
+    color: var(--ib-ink-muted);
+    transition: color var(--ib-ease);
+  }
+
+  .ib-nav__icon:hover {
+    color: var(--ib-ink-strong);
+  }
+
+  .ib-nav__icon::after {
+    content: '';
+    height: 1.5rem;
+    margin-left: var(--ib-s4);
+    border-inline-end: 1px solid var(--ib-rule-strong);
+  }
+</style>

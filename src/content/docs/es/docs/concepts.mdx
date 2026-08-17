@@ -1,0 +1,168 @@
+---
+title: Connectors, Operations y Tools
+description: Los tres conceptos de extensión — lecturas, escrituras y qué puede llamar el modelo — en una sola página.
+sidebar:
+  label: Connectors, Operations y Tools
+  order: 5
+---
+
+import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
+
+InitBots tiene tres conceptos de extensión canónicos, y la separación entre
+ellos es la decisión de diseño más importante del framework. Las lecturas y las
+escrituras no son la misma clase de cosa, así que no comparten interfaz.
+
+<CardGrid>
+  <Card title="Connector — lecturas">
+    Trae contexto dinámico de un sistema externo. Seguro de llamar, seguro de
+    reintentar, seguro de ejecutar en cada petición.
+  </Card>
+  <Card title="Operation — escrituras">
+    Ejecuta una acción controlada con consecuencias. Con permisos, registrada y
+    acotada.
+  </Card>
+  <Card title="Tool — exposición">
+    Decide qué puede llamar realmente el modelo. Un connector o una operation
+    que ningún tool expone es inalcanzable desde una conversación.
+  </Card>
+</CardGrid>
+
+## Connector
+
+Un connector lee contexto dinámico desde un sistema externo: consultar el
+estado de un pedido, buscar en Confluence, cargar el perfil de un usuario. Se
+ejecuta en el paso 6 del
+[flujo de chat](/es/docs/quickstart/#qué-ocurrió-en-esa-petición), antes de
+llamar al modelo, y su resultado pasa a formar parte del contexto que el modelo
+ve.
+
+```python title="app/connectors/orders.py"
+from pydantic import BaseModel, Field
+
+from initbots import Connector
+
+
+class OrdersConfig(BaseModel):
+    base_url: str = Field(description="URL raíz del servicio de pedidos.")
+    timeout_seconds: float = Field(default=5.0, gt=0)
+
+
+class OrdersConnector(Connector):
+    """Lee el estado actual de los pedidos de un cliente."""
+
+    config_model = OrdersConfig
+
+    async def fetch(self, *, customer_id: str) -> dict:
+        ...
+```
+
+El modelo de configuración no es decorativo. El admin deriva de su JSON Schema
+los campos del formulario, la validación y los textos de ayuda, así que un
+connector trae su propia interfaz de administración solo con declarar lo que
+necesita.
+
+Genere el esqueleto con `initbots add-connector`.
+
+## Operation
+
+Una operation ejecuta una escritura o acción controlada: abrir un ticket,
+cambiar un nombre de usuario, cancelar un pedido. Tres propiedades no son
+opcionales.
+
+| Propiedad | Qué significa |
+| --- | --- |
+| Con permisos | La operation declara lo que exige. Quien no tenga ese permiso no puede invocarla. |
+| Registrada | Cada invocación queda en el registro de auditoría, con el actor y un antes y después redactado. |
+| Acotada | Se ejecuta dentro del límite configurado de rondas de tools, no indefinidamente. |
+
+```python title="app/operations/cancel_order.py"
+from pydantic import BaseModel, Field
+
+from initbots import Operation
+
+
+class CancelOrderConfig(BaseModel):
+    base_url: str = Field(description="URL raíz del servicio de pedidos.")
+
+
+class CancelOrder(Operation):
+    """Cancela un pedido que todavía no se ha enviado."""
+
+    config_model = CancelOrderConfig
+    requires_confirmation = True
+
+    async def run(self, *, order_id: str) -> dict:
+        ...
+```
+
+`requires_confirmation` es la mitad — por operation — de una política que el
+admin también controla. Activarla en una acción destructiva significa que el
+modelo puede proponer la escritura pero no completarla sin supervisión.
+
+Genere el esqueleto con `initbots add-operation`.
+
+<Aside type="caution" title="Si cambia algo, es una operation">
+  La distinción va de consecuencias, no de verbo HTTP. Un connector que
+  incrementa discretamente un contador en el sistema del que lee es una
+  operation con la interfaz equivocada, y no quedará ni permisionada ni
+  auditada.
+</Aside>
+
+## Tool
+
+Un tool es lo que el modelo puede llamar. Expone un connector, una operation o
+una capacidad integrada: búsqueda en el contexto estático, una calculadora, la
+hora actual, la búsqueda web opcional.
+
+Es un concepto aparte a propósito. Escribir un connector no se lo entrega al
+modelo: hace falta un tool que lo exponga. Ese hueco es donde usted decide a
+cuáles de sus extensiones puede llegar una conversación, y es la razón por la
+que añadir un connector para un flujo interno de administración no lo vuelve
+llamable por un usuario final sin querer.
+
+Entre los tools integrados están la búsqueda en el conocimiento que usted haya
+ingerido, una calculadora, la hora actual y la búsqueda web. La búsqueda web
+está desactivada por defecto y sigue así hasta que un despliegue la activa.
+
+## El bucle acotado
+
+Todo lo anterior se ejecuta dentro de un harness de agente que es pequeño por
+diseño:
+
+- Un bucle de tools acotado.
+- Un número máximo configurable de rondas de tools.
+- Permisos explícitos.
+- Registro de auditoría.
+- Búsqueda web desactivada por defecto.
+- Requisitos opcionales de confirmación para operations de escritura.
+
+No existe un modo en el que el modelo siga llamando a tools hasta que decida
+por su cuenta detenerse. Cuando se alcanza el límite de rondas, el bucle
+termina y la respuesta se devuelve con lo que se haya reunido.
+
+<Aside type="note" title="Por qué un techo y no un presupuesto">
+  Un límite de rondas es una propiedad que un revisor puede comprobar leyendo la
+  configuración. Un presupuesto de coste o de tiempo es una propiedad de la que
+  se entera después. El framework elige la que se puede razonar de antemano.
+</Aside>
+
+## Dónde se ejecuta cada concepto
+
+Los tres conceptos, situados sobre el flujo de la petición:
+
+| Paso | Qué se ejecuta |
+| --- | --- |
+| 5 | Se recupera contexto estático desde Chroma |
+| 6 | Los connectors resuelven contexto dinámico |
+| 7 | Se ensamblan los tools y las operations de esta petición |
+| 8 | Se llama al proveedor de modelos |
+| 9 | Se ejecutan las llamadas a tools permitidas, dentro del límite de rondas |
+| 10 | Se escriben mensajes, memoria y registros de auditoría |
+
+Los pasos 6, 7 y 9 son en los que participa su propio código.
+
+## Siguiente
+
+- [Configuración](/es/docs/configuration/) — cómo se guarda y se edita la
+  configuración de las extensiones.
+- [Referencia de la CLI](/es/docs/cli/) — `add-connector` y `add-operation`.

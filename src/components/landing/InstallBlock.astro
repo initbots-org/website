@@ -1,0 +1,209 @@
+---
+/**
+ * uv | pip install switcher.
+ *
+ * uv is primary and pip is the fallback, in that order, which is also the
+ * order the docs use. The whole thing is two buttons and a class toggle — no
+ * framework, no hydration, and it degrades to showing the uv command if
+ * JavaScript never arrives.
+ */
+import { installUv, installPip } from '~/i18n/snippets';
+
+interface Props {
+  uvNote?: string;
+  pipNote?: string;
+  class?: string;
+}
+
+const { uvNote, pipNote, class: className } = Astro.props;
+
+const tabs = [
+  { id: 'uv', label: 'uv', command: installUv, note: uvNote },
+  { id: 'pip', label: 'pip', command: installPip, note: pipNote },
+];
+---
+
+<div class:list={['ib-install', className]} data-install>
+  <div class="ib-install__tabs" role="tablist" aria-label="Installer">
+    {
+      tabs.map(({ id, label }, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`install-tab-${id}`}
+          aria-controls={`install-panel-${id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-tab={id}
+        >
+          {label}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    tabs.map(({ id, command, note }, i) => (
+      <div
+        class="ib-install__panel"
+        role="tabpanel"
+        id={`install-panel-${id}`}
+        aria-labelledby={`install-tab-${id}`}
+        data-panel={id}
+        hidden={i !== 0}
+      >
+        <div class="ib-install__row">
+          <code>
+            <span class="ib-install__prompt" aria-hidden="true">
+              $
+            </span>
+            {command}
+          </code>
+          <button
+            type="button"
+            class="ib-install__copy"
+            data-copy={command}
+            aria-label={`Copy: ${command}`}
+          >
+            <span data-copy-label>copy</span>
+          </button>
+        </div>
+        {note && <p class="ib-install__note">{note}</p>}
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-install]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+
+    const select = (id: string) => {
+      for (const tab of tabs) {
+        const active = tab.dataset.tab === id;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+      }
+      for (const panel of root.querySelectorAll<HTMLElement>('[data-panel]')) {
+        panel.hidden = panel.dataset.panel !== id;
+      }
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => select(tab.dataset.tab!));
+      // Arrow keys move between tabs, per the WAI-ARIA tabs pattern.
+      tab.addEventListener('keydown', (event) => {
+        const step =
+          event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+        select(next.dataset.tab!);
+        next.focus();
+      });
+    }
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    button.addEventListener('click', async () => {
+      const label = button.querySelector<HTMLElement>('[data-copy-label]');
+      if (!label) return;
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        label.textContent = 'copied';
+      } catch {
+        // Clipboard access can be denied outright; say so rather than lie.
+        label.textContent = 'failed';
+      }
+      setTimeout(() => (label.textContent = 'copy'), 1600);
+    });
+  }
+</script>
+
+<style>
+  .ib-install {
+    border: 1px solid var(--ib-rule);
+    border-radius: var(--ib-radius);
+    background: var(--ib-surface);
+    max-width: 34rem;
+  }
+
+  .ib-install__tabs {
+    display: flex;
+    border-bottom: 1px solid var(--ib-rule);
+  }
+
+  .ib-install__tabs button {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    margin-bottom: -1px;
+    padding: var(--ib-s3) var(--ib-s4);
+    font-family: var(--ib-font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--ib-ink-muted);
+    cursor: pointer;
+    transition: color var(--ib-ease), border-color var(--ib-ease);
+  }
+
+  .ib-install__tabs button:hover {
+    color: var(--ib-ink);
+  }
+
+  .ib-install__tabs button[aria-selected='true'] {
+    color: var(--ib-ink-strong);
+    border-bottom-color: var(--ib-accent);
+  }
+
+  .ib-install__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ib-s4);
+    padding: var(--ib-s4);
+  }
+
+  .ib-install__row code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    font-family: var(--ib-font-mono);
+    font-size: 0.875rem;
+    color: var(--ib-ink-strong);
+    white-space: nowrap;
+  }
+
+  .ib-install__prompt {
+    color: var(--ib-accent);
+    margin-right: var(--ib-s2);
+    user-select: none;
+  }
+
+  .ib-install__copy {
+    appearance: none;
+    flex: none;
+    background: none;
+    border: 1px solid var(--ib-rule);
+    border-radius: var(--ib-radius);
+    padding: var(--ib-s1) var(--ib-s2);
+    font-family: var(--ib-font-mono);
+    font-size: 0.6875rem;
+    color: var(--ib-ink-muted);
+    cursor: pointer;
+    transition: color var(--ib-ease), border-color var(--ib-ease);
+  }
+
+  .ib-install__copy:hover {
+    color: var(--ib-ink-strong);
+    border-color: var(--ib-rule-strong);
+  }
+
+  .ib-install__note {
+    margin: 0;
+    padding: 0 var(--ib-s4) var(--ib-s4);
+    font-family: var(--ib-font-mono);
+    font-size: 0.75rem;
+    color: var(--ib-ink-muted);
+  }
+</style>
